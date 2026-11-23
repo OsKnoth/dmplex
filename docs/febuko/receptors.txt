@@ -1,0 +1,13 @@
+# site name max_ERF_ppt mean_ERF_ppt_0-60min max_measured_ppt
+30 Gehlberg 13.1 6.6 nan
+31 Schneetiegel 7.2 3.6 nan
+32 Pfanntal 26.0 12.9 20
+41 Jaegerstein 3.1 1.6 3
+40 GueldeneBruecke 41.0 20.5 45
+42 Seiffartsburg 53.1 26.3 1
+21 Muehltiegel 0.0 0.0 67
+20 Schmuecke 78.2 38.7 52
+22 BorstenPlatz 300.6 150.0 2
+43 Schneekopf 0.0 0.0 nan
+23 Mordfleck 0.0 0.0 nan
+33 ZweiWiesen 0.5 0.2 nan

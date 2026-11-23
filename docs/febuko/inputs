@@ -1,0 +1,100 @@
+# FEBUKO tracer experiment 16 October 2002 (Heinold et al. 2005), first ERF run
+# Thueringer Wald around the Schmuecke, Copernicus 30 m DEM, local plane from 50.61 N 10.70 E,
+# heights above 400 m above sea level. Wind 212 deg, 11 m/s at ridge level,
+# dtheta/dz 0.005 K/m. SF6 at Goldlauter, 19.5 g/min from t = 3600 s for 1800 s.
+
+stop_time = 9000.0
+amrex.fpe_trap_invalid = 0
+fabarray.mfiter_tile_size = 1024 1024 1024
+
+erf.compressibility_type = FullyCompressible
+
+geometry.prob_lo     = 0.     0.     0.
+geometry.prob_hi     = 12800. 12800. 4000.0
+amr.n_cell           = 256    256    51
+geometry.is_periodic = 0 0 0
+amr.max_grid_size    = 256 256 51
+amr.blocking_factor  = 8 8 1
+
+erf.terrain_type      = StaticFittedMesh
+erf.terrain_file_name = "terrain.txt"
+erf.terrain_smoothing = 1
+erf.terrain_z_levels  = 0.00 10.00 20.70 32.15 44.40 57.51 71.53 86.54 102.60 119.78 138.16 157.84 178.88 201.41 225.50 251.29 278.88 308.40 339.99 373.79 409.95 448.65 490.06 534.36 581.77 632.49 686.76 744.84 806.98 873.47 944.61 1020.73 1102.18 1189.33 1282.59 1382.37 1489.13 1603.37 1725.61 1856.40 1996.35 2146.10 2306.32 2477.76 2661.21 2857.49 3057.49 3257.49 3457.49 3657.49 3857.49 4000.00
+
+# BOUNDARY CONDITIONS
+zlo.type = "surface_layer"
+erf.most.z0 = 0.5           # forest
+erf.most.surf_temp_flux = 0.0
+zhi.type = "SlipWall"
+xlo.type = "Inflow"
+ylo.type = "Inflow"
+xlo.dirichlet_file = "inflow.txt"
+ylo.dirichlet_file = "inflow.txt"
+xhi.type = "Outflow"
+yhi.type = "Outflow"
+
+# Lateral sponges in the flat 1.5 km edge band: relax u, v to the inflow profile. Without
+# them the low-level flow at the north outflow boundary grew unstable after 50 min.
+erf.sponge_type       = "input_sponge"
+erf.input_sponge_file = "inflow.txt"
+erf.sponge_strength   = 0.02
+erf.use_xlo_sponge_damping = true
+erf.use_ylo_sponge_damping = true
+erf.use_xhi_sponge_damping = true
+erf.use_yhi_sponge_damping = true
+erf.xlo_sponge_end   = 1000.
+erf.ylo_sponge_end   = 1000.
+erf.xhi_sponge_start = 11800.
+erf.yhi_sponge_start = 11800.
+
+erf.rayleigh_damp_W   = true
+erf.rayleigh_damp_T   = false
+erf.rayleigh_dampcoef = 0.05
+erf.rayleigh_zdamp    = 1500.
+
+# INITIALIZATION
+erf.init_type = "input_sounding"
+erf.input_sounding_file = "input_sounding"
+
+# TIME STEP: for the compressible solver erf.cfl is the acoustic Courant number of the slow
+# step (horizontal; the vertical is implicit), the fast steps follow from erf.substepping_cfl
+erf.cfl            = 2.0
+erf.substepping_cfl = 1.0
+
+# TRACER: SF6 mass fraction in the first passive scalar
+erf.mass_source.center    = 3915.4 3366.7
+erf.mass_source.radius    = 40.0
+erf.mass_source.height    = 10.0
+erf.mass_source.rate_file = "release.txt"
+erf.mass_source.tracer    = true
+
+# RECEPTORS (Table 2), 3 m above ground
+erf.sample_point_real  = 4992.2 5034.7 3.0 3837.1 4756.7 3.0 5148.8 4015.4 3.0 5364.1 3027.0 3.0 5520.7 6084.8 3.0 4678.9 5621.5 3.0 5834.0 5220.0 3.0 4483.1 6270.2 3.0 6186.4 7598.3 3.0 5794.8 7474.8 3.0 6499.6 6949.7 3.0 8613.9 5930.4 3.0
+erf.sample_point_z_agl = true
+erf.sample_point_log   = site20_Schmuecke site21_Muehltiegel site22_BorstenPlatz site23_Mordfleck site40_GueldeneBruecke site41_Jaegerstein site42_Seiffartsburg site43_Schneekopf site30_Gehlberg site31_Schneetiegel site32_Pfanntal site33_ZweiWiesen
+
+# DIAGNOSTICS AND OUTPUT
+erf.sum_interval = 10
+erf.v = 1
+amr.v = 1
+amr.max_level = 0
+erf.check_file = chk
+erf.check_int  = -1
+erf.plot_file_1 = plt
+erf.plot_per_1  = 600.0
+erf.plot_vars_1 = density x_velocity y_velocity z_velocity theta scalar z_phys Kmv
+
+# SOLVER
+erf.dycore_horiz_adv_type  = "Upwind_5th"
+erf.dycore_vert_adv_type   = "Upwind_3rd"
+erf.dryscal_horiz_adv_type = "WENO5"
+erf.dryscal_vert_adv_type  = "WENO5"
+erf.molec_diff_type = "None"
+erf.use_gravity  = true
+erf.use_coriolis = false
+
+# TURBULENCE: k-equation RANS as in the Askervein case
+erf.rans_type       = "kEqn"
+erf.dirichlet_k     = true
+erf.sigma_k         = 1.0
+erf.max_geom_lscale = 30.0

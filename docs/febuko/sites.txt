@@ -1,0 +1,15 @@
+# zbase 400.0 m above sea level, local plane origin 50.61 N 10.7 E
+# number name x y height_above_zbase height_msl_dem
+10 Goldlauter 3915.4 3366.7 241.3 640.6
+20 Schmuecke 4992.2 5034.7 547.6 950.2
+21 Muehltiegel 3837.1 4756.7 522.1 921.0
+22 BorstenPlatz 5148.8 4015.4 477.4 876.8
+23 Mordfleck 5364.1 3027.0 424.8 824.7
+40 GueldeneBruecke 5520.7 6084.8 467.6 866.6
+41 Jaegerstein 4678.9 5621.5 564.4 965.7
+42 Seiffartsburg 5834.0 5220.0 509.5 909.3
+43 Schneekopf 4483.1 6270.2 574.0 976.7
+30 Gehlberg 6186.4 7598.3 306.4 706.4
+31 Schneetiegel 5794.8 7474.8 311.8 713.0
+32 Pfanntal 6499.6 6949.7 338.8 738.9
+33 ZweiWiesen 8613.9 5930.4 334.6 733.8
