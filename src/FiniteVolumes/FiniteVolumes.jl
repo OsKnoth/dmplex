@@ -18,7 +18,7 @@ using ..FEM: to_backend
 using ..Parallel: DofDistribution, HaloExchange, exchange!, gather, owned, num_local, equal_area_partition
 import ..Parallel: is_distributed, global_sum
 import ..ShallowWater: velocity_dofs, height_dofs, global_velocity_dofs, global_height_dofs, initial_state,
-    tendency!, total_mass, total_energy, potential_enstrophy, gather_state
+    tendency!, total_mass, total_energy, potential_enstrophy, gather_state, relative_vorticity
 
 export init_edge_velocity, init_tracer, compute_advection_rhs!
 export TRiSKGrid, TRiSKDistribution, TRiSKShallowWater, ICONShallowWater, gassmann_coefficients, trisk_pv_edges,

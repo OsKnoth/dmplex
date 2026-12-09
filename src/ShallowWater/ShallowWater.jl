@@ -5,7 +5,7 @@ using LinearAlgebra
 using StaticArrays
 using SparseArrays
 using ..Topology
-using ..Grids: create_kite_mesh
+using ..Grids: create_kite_mesh, cell_centers
 using ..Geometry
 using ..FEM
 using ..Parallel
@@ -15,6 +15,7 @@ using KernelAbstractions
 export LinearShallowWater, NonlinearShallowWater, LinearKiteShallowWater, NonlinearKiteShallowWater, velocity_dofs, height_dofs, initial_state, tendency!,
     total_mass, total_energy, potential_enstrophy, diagnostics, gather_state, center_values,
     global_velocity_dofs, global_height_dofs
+export CGDGShallowWater, create_fan_mesh, absolute_vorticity, relative_vorticity, max_wavenumber
 
 # The interface shared by the dycores of dmplex (the nonhydrostatic models and PolyEuler), so that a
 # test case can run with any of them: `initial_state(m, profile)`, `zero_state(m)`, `step!(m, y, dt, ys)`,
@@ -34,5 +35,6 @@ include("LinearShallowWater.jl")
 include("NonlinearShallowWater.jl")
 include("KiteShallowWater.jl")
 include("NonlinearKiteShallowWater.jl")
+include("CGDGShallowWater.jl")
 
 end # module

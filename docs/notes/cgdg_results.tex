@@ -1,0 +1,46 @@
+% Results of the CG-DG shallow-water scheme (included by cgdg_shallow_water.tex)
+
+\subsection{Discrete identities and conservation}
+On icosahedral triangles and on the fan triangles of the hexagonal mesh and of the cubed sphere, for
+$N=0,1,2$, with a perturbed zonal flow:
+\begin{itemize}
+\item $\|\C\G\|_\infty\le2\cdot10^{-14}$ and $\|\G\mathbf1\|_\infty\le7\cdot10^{-15}$ (vorticity of
+gradients, gradient of constants);
+\item the mass tendency $\int\dot h$ vanishes to $10^{-16}$;
+\item the exact rate of the energy $E_h$ vanishes to $10^{-12}$ relative to its terms for
+\code{upwind=0} and is negative with the jump dissipation;
+\item the curl matrix equals the reference integral of Lemma~\ref{lem:metricfree} to $2\cdot10^{-15}$.
+\end{itemize}
+These checks, and the block size $(N+1)(N+2)$ of $\D$, are the unit test \code{test/cgdg.jl}.
+
+\subsection{Explicit time step}
+The fastest gravity wave has the frequency $\sqrt{gH}\,k_{\max}$ with
+$k_{\max}^2=\lambda_{\max}(\M^{-1}\G^{\mathsf T}\D\G)$. With $\Delta x=\sqrt{4\pi a^2/n_{\mathrm{cells}}}$
+(hexagon level 3, 3840 subcells; icosahedral level 3, 1280 triangles):
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+$k_{\max}\Delta x$ & $N=0$ & $N=1$ & $N=2$\\
+\midrule
+icosahedral triangles & 3.33 & 7.46 & 12.26\\
+fan triangles & 3.32 & 7.66 & 12.80\\
+kites, Gauss & 6.02 & 14.70 & 26.24\\
+kites, GLL & 4.79 & 12.02 & 22.05\\
+\bottomrule
+\end{tabular}
+\end{center}
+Fan triangles behave like icosahedral triangles. For the same number of cells, kites (Section~\ref{sec:kites})
+need a time step about half (Gauss) or 0.6 times (GLL) as large: their height space $Q_{N+1}$ has twice
+as many nodes. The example computes $k_{\max}$ instead of using a rule $\Delta t\propto\Delta x/(2N+3)$.
+
+\subsection{Williamson case 2}
+Steady geostrophic flow, $u_0=2\pi a/12\,\mathrm{days}$, $gh_0=2.94\cdot10^4\,\mathrm{m^2s^{-2}}$,
+$g=1$ in units $a=\Omega=1$, one day with RK4 at a quarter of the stability limit, energy-conserving
+scheme (\code{upwind=0}); relative $L^2$ errors of $h$ and $\bu$ and observed orders on the
+hexagonal mesh of level $r$:
+\input{cgdg_w2_table.tex}
+The velocity converges with order $N+1$, the height with order $N+1$ or better (order 2 for $N=0$,
+where $h$ is piecewise linear).
+
+\subsection{Galewsky jet}
+\input{cgdg_galewsky_table.tex}
