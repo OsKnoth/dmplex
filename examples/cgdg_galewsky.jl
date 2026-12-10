@@ -3,11 +3,12 @@
 # vector-invariant, explicit RK4, on an icosahedral triangle mesh or on the fan triangles of a
 # polygonal mesh (hexagons, cubed sphere).
 #
-#   julia --project examples/cgdg_galewsky.jl [mesh] [resolution] [N] [days] [cfl] [upwind]
+#   julia --project examples/cgdg_galewsky.jl [mesh] [resolution] [N] [days] [cfl] [upwind] [variant]
 #
 # mesh: fan (fan triangles of the hexagonal mesh), fancubed (fan triangles of the cubed sphere),
 # triangle (icosahedral); cfl relative to the RK4 limit on the imaginary axis for the fastest gravity
-# wave (default 0.8); upwind: factor of the edge-jump dissipation (default 1, 0: energy conserving). Nondimensional units a = Ω = 1, heights in
+# wave (default 0.8); upwind: factor of the edge-jump dissipation of V1 (default 1, 0: energy conserving);
+# variant: v1 (default) or v2 (continuous state velocity, CGDGV2ShallowWater). Nondimensional units a = Ω = 1, heights in
 # units of 10 km (as examples/galewsky.jl). Writes the relative vorticity at the cell centres
 # (cgdg_galewsky_<mesh>_<res>_N<N>.vtkhdf) and a lat-lon sample (….txt) for plotting.
 using LinearAlgebra
@@ -26,6 +27,7 @@ end
 
 "Relative vorticity (1/s) on a regular lat-lon grid, by locating every sample in the mesh."
 function latlon_vorticity(m, ζ; nlon=360, nlat=180)
+    m = m isa CGDGV2ShallowWater ? m.base : m
     centers = [normalize(sum(cell_coordinates(m.dm, c))) for c in cell_range(m.dm)]
     cells = collect(cell_range(m.dm))
     out = zeros(nlat, nlon)
@@ -56,12 +58,15 @@ function cgdg_main(args)
     days = length(args) >= 4 ? parse(Float64, args[4]) : 6.0
     cfl = length(args) >= 5 ? parse(Float64, args[5]) : 0.8
     upwind = length(args) >= 6 ? parse(Float64, args[6]) : 1.0
+    variant = length(args) >= 7 ? args[7] : "v1"
 
     dm = cgdg_mesh(mesh, resolution)
-    setup = @elapsed m = CGDGShallowWater(dm, N; gravity=G, coriolis=x -> 2x[3], upwind)
+    setup = @elapsed m = variant == "v2" ? CGDGV2ShallowWater(dm, N; gravity=G, coriolis=x -> 2x[3], tol=1e-10) :
+                                            CGDGShallowWater(dm, N; gravity=G, coriolis=x -> 2x[3], upwind)
+    nvel = variant == "v2" ? length(state_dofs(m)) : num_dofs(m.U)
     dx = sqrt(4π / num_cells(dm))
-    @printf("%s %d, N = %d, upwind %g: %d cells (≈ %.0f km), %d + %d dofs, setup %.1f s\n", mesh, resolution, N,
-            upwind, num_cells(dm), dx * EARTH_RADIUS / 1000, num_dofs(m.U), num_dofs(m.W), setup)
+    @printf("%s %d, %s, N = %d, upwind %g: %d cells (≈ %.0f km), %d + %d dofs, setup %.1f s\n", mesh, resolution, variant,
+            N, upwind, num_cells(dm), dx * EARTH_RADIUS / 1000, nvel, length(height_dofs(m)), setup)
 
     hb = balanced_height()
     y = initial_state(m, velocity, x -> hb(latitude(x)) + perturbation(x))
@@ -86,7 +91,7 @@ function cgdg_main(args)
         end
     end
     @printf("%.1f s wall time, %.1f ms per step\n", elapsed, 1000elapsed / nsteps)
-    tag = "cgdg_galewsky_$(mesh)_$(resolution)_N$(N)" * (upwind == 1 ? "" : "_up$(upwind)")
+    tag = "cgdg_galewsky_$(mesh)_$(resolution)_N$(N)" * (variant == "v2" ? "_v2" : upwind == 1 ? "" : "_up$(upwind)")
     ζ = relative_vorticity(m, y)
     write_vtkhdf("$tag.vtkhdf", dm; vorticity=OMEGA .* center_values(m, ζ))
     open("$tag.txt", "w") do io

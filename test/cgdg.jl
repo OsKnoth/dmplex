@@ -29,4 +29,27 @@
             upwind == 0 ? (@test abs(rate) < 1e-12 * scale) : (@test rate < 1e-12 * scale)
         end
     end
+    # variant V2: continuous tangent state velocity, mass flux and gradients in the covariant DG space
+    for (name, dm) in (("triangles", create_spherical_mesh(1)), ("hexagon fan", fan),
+                       ("cubed-sphere fan", create_fan_mesh(create_cubed_sphere_mesh(3))))
+        for N in 0:2
+            m = CGDGV2ShallowWater(dm, N; tol=1e-14)
+            @test maximum(abs, dot.(m.t1, m.nodes)) < 1e-14 && maximum(abs, dot.(m.t1, m.t2)) < 1e-14
+            y = initial_state(m, vel, hgt) .+ 1e-3 .* sin.(1:(length(state_dofs(m)) + length(height_dofs(m))))
+            dy = zeros(length(y))
+            tendency!(dy, y, m)
+            b = m.base
+            @test abs(sum(b.weights .* (b.IW * dy[height_dofs(m)]))) < 1e-14
+            sp = dmplex.ShallowWater.state_points
+            hq, dhq = b.IW * y[height_dofs(m)], b.IW * dy[height_dofs(m)]
+            uq, duq = sp(m, y[state_dofs(m)]), sp(m, dy[state_dofs(m)])
+            t1 = sum(b.weights .* hq .* dot.(uq, duq))
+            t2 = sum(b.weights .* (dot.(uq, uq) ./ 2 .+ b.gravity .* hq) .* dhq)
+            scale = sum(b.weights .* (abs.(hq .* dot.(uq, duq)) .+ abs.((dot.(uq, uq) ./ 2 .+ b.gravity .* hq) .* dhq)))
+            @test abs(t1 + t2) < 1e-12 * scale
+            # solid-body rotation: relative vorticity 2 z
+            ys = initial_state(m, x -> SVector(-x[2], x[1], 0.0), x -> 1.0)
+            @test maximum(abs, relative_vorticity(m, ys) .- 2 .* getindex.(m.nodes, 3)) < 0.2
+        end
+    end
 end

@@ -26,7 +26,7 @@
 \newtheorem{remark}{Remark}
 
 \title{A staggered CG--DG scheme for the shallow-water equations on the sphere\\[2pt]
-\large Variant V1 of Dumbser (2026) on triangles and on the fan triangles of polygonal meshes,\\
+\large Variants V1 and V2 of Dumbser (2026) on triangles and on the fan triangles of polygonal meshes,\\
 implemented in \code{dmplex.jl}}
 \author{Oswald Knoth}
 \date{Working notes, \today}
@@ -50,7 +50,9 @@ curl matrix and the potential-vorticity flux turn out to be metric free. A dissi
 the mass flux across the edges removes the grid-scale velocity modes of the broken space and keeps the
 energy non-increasing. Sub-kites (quadrilaterals) were tested as an alternative and rejected: no
 quadrilateral velocity space is both minimal and closed under the rotation of the Coriolis term. Tests:
-discrete identities, Williamson case~2 and the Galewsky jet.
+discrete identities, Williamson case~2 and the Galewsky jet. Variant V2 adds a continuous tangent
+state velocity; in vector-invariant form, multiplied by the height, it conserves mass and energy without
+any edge terms, converges with order $N+1$ for $N\ge1$ and allows about twice the explicit time step of V1.
 \end{abstract}
 
 \tableofcontents
@@ -408,6 +410,94 @@ addition, kites need twice as many unknowns as fan triangles with the same numbe
 step about half as large (Section~\ref{sec:results}). Only sub-triangles are used.
 
 %======================================================================
+\section{Variant V2: continuous state velocity}\label{sec:v2}
+\subsection{Dumbser's V2}
+In V2 of Dumbser (2026) the pressure and a \emph{state velocity} $\tilde\bv_h$ both lie in the continuous
+space $\W_h^{N+1}$, and a \emph{flux velocity} $\bv_h$ lies in the DG space $\U_h^N$. The state velocity
+carries the momentum and the kinetic energy and is convected with the skew-symmetric form of Temam;
+the flux velocity carries the mass fluxes and is the only one on which the discrete divergence condition
+is imposed. The two are coupled in the semi-implicit pressure stage: the flux velocity is
+$\Pi_D\tilde\bv^*-\Delta t\,\nabla^p\tilde p^{n+1}$, exactly in $\U_h^N$, and the state velocity receives
+only the projection $\Pi_M$ of the same correction.
+
+\subsection{Explicit vector-invariant V2 on the sphere}
+Here V2 is used with explicit time stepping and in vector-invariant form. Then the flux velocity is no
+longer an independent variable: the mass flux is the projection of the continuous flux onto the broken
+space, $\bF=\Pi_D(h\tilde\bu)$, and since $\nabla\psi_p\in\U_h$ (Lemma~\ref{lem:exact}) the projection
+drops out of the continuity equation. The covariant broken space of V1 remains the space of the
+gradients and of the mass flux; the state velocity is new.
+
+\paragraph{Tangent continuous velocity.} The state velocity is a continuous vector field with a
+tangent vector at every node $\bx_p$ of $\W_h$,
+\[
+\tilde\bu=\sum_p\psi_p\,(a_p\mathbf t_{1p}+b_p\mathbf t_{2p}),
+\]
+with an orthonormal tangent basis $\mathbf t_{1p},\mathbf t_{2p}$ at the node (built from the coordinate
+axis least aligned with $\bx_p$, so without a pole singularity), two unknowns per node. Between the nodes
+$\tilde\bu$ has a small normal component of the order of the interpolation error ($10^{-3}$ to $10^{-6}$
+on the test meshes); it does not affect the conservation proof, which uses only pointwise identities of
+Cartesian vectors. Call this space $\W_{h,t}$.
+
+\paragraph{Semi-discretization.} Multiply the momentum equation \eqref{eq:sw} by $h$, use
+$hq=\omega$ and test with $\bw\in\W_{h,t}$; with $\Phi=K+gh$:
+\begin{align}
+\M\,\omega&=\textstyle\int\psi_pf-\int(\rhat\times\nabla\psi_p)\cdot\tilde\bu, \qquad
+\M\,K=\textstyle\int\psi_p\,\tfrac12|\tilde\bu|^2, \label{eq:v2aux}\\
+\textstyle\int h\,\bw\cdot\partial_t\tilde\bu&=-\textstyle\int\omega\,\bw\cdot(\rhat\times h\tilde\bu)
+-\int h\,\bw\cdot\nabla\Phi\qquad\text{for all }\bw\in\W_{h,t}, \label{eq:v2mom}\\
+\M\,\dot h&=\textstyle\int\nabla\psi_p\cdot h\tilde\bu=\G^{\mathsf T}\D\bF,\qquad \bF=\Pi_D(h\tilde\bu).
+\label{eq:v2cont}
+\end{align}
+$\nabla\Phi=\G\Phi\in\U_h$ is exact and evaluated in the broken space; the PV flux needs no division by
+$h$. The matrix of \eqref{eq:v2mom} is the $h$-weighted mass matrix of $\W_{h,t}$, which changes with $h$.
+It is inverted by conjugate gradients, preconditioned with the factorized mass matrix $\M$ of $\W_h$
+applied to the Cartesian components of the nodal vectors, scaled by $h_p^{-1/2}$ on both sides and
+projected back onto the tangent bases; 5 iterations reach $10^{-12}$ on the Galewsky mesh.
+
+\begin{proposition}[Conservation, V2]
+For every quadrature rule used in all of \eqref{eq:v2aux}--\eqref{eq:v2cont} and in
+$E_h=Q(\tfrac12h|\tilde\bu|^2+\tfrac g2h^2)$, the semi-discretization conserves mass and $E_h$.
+\end{proposition}
+\begin{proof}
+Mass as for V1. Energy:
+$\dot E_h=Q(h\tilde\bu\cdot\partial_t\tilde\bu)+Q\bigl((\tfrac12|\tilde\bu|^2+gh)\dot h\bigr)$. The test
+function $\bw=\tilde\bu$ in \eqref{eq:v2mom} gives
+$Q(h\tilde\bu\cdot\partial_t\tilde\bu)=-Q(h\tilde\bu\cdot\nabla\Phi)$, because
+$\tilde\bu\cdot(\rhat\times h\tilde\bu)=0$ pointwise. Since $\dot h\in\W_h$, \eqref{eq:v2aux} gives
+$Q(\tfrac12|\tilde\bu|^2\dot h)=K^{\mathsf T}\M\dot h$, so the second term is $\Phi^{\mathsf T}\M\dot h
+=Q(\nabla\Phi\cdot h\tilde\bu)$ by \eqref{eq:v2cont}. The two terms cancel.
+\end{proof}
+Unlike V1 no edge terms appear and no dissipation is needed: the state velocity is continuous, so
+the jump modes of Section~\ref{sec:jumps} do not exist. The price is a global solve with the
+$h$-weighted mass matrix in every stage instead of the block-diagonal $\D$.
+
+\paragraph{Gravity waves and time step.} Linearized about a resting state of depth $H$, V2 is the
+equal-order continuous Galerkin scheme for the wave equation: the operator is
+$gH\,\M^{-1}B^{\mathsf T}\M_t^{-1}B$ with $B_{(p,k),q}=\int\psi_p\mathbf t_{kp}\cdot\nabla\psi_q$, the
+gradient tested with continuous functions, i.e.\ projected onto $\W_{h,t}$. This projection damps the
+high wavenumbers: $k_{\max}\Delta x$ is about half that of V1, whose operator is the full stiffness matrix
+$\M^{-1}\G^{\mathsf T}\D\G$, and the explicit time step about twice as large (table below). The other
+side of the same property is that height modes whose gradient is almost orthogonal to all continuous
+velocities have almost no restoring force. For $N=0$ (linear height and linear velocity) this is the known
+weakness of P1--P1: the Williamson velocity error converges only irregularly. For $N\ge1$ the scheme
+converges with order $N+1$ in both variables.
+
+\subsection{Results}
+Williamson case~2, one day, RK4 at a quarter of the stability limit, fan triangles of the hexagonal
+mesh of level $r$, relative $L^2$ errors and observed orders (compare the V1 table in
+Section~\ref{sec:results}):
+\input{cgdg_w2_v2_table.tex}
+For $N=1$ and $N=2$ V2 converges with order $N+1$; at equal resolution its velocity error is three
+($N=1$) to two ($N=2$) times smaller than that of V1, its height error 2.3 times larger for $N=1$ and
+about equal for $N=2$. For $N=0$ the
+velocity error of V2 is ten times smaller than that of V1 (which converges only with order one there),
+but its rate is irregular. Mass and energy: rates of $10^{-16}$ relative in the unit test on icosahedral
+triangles and on both fan meshes for $N=0,1,2$; in the runs the energy changes only by the RK4 error
+($-5\cdot10^{-16}$ after one day for $N=1$, $r=4$).
+
+\IfFileExists{cgdg_galewsky_v2.tex}{\input{cgdg_galewsky_v2.tex}}{}
+
+%======================================================================
 \section{Implementation in \code{dmplex}}
 \code{src/ShallowWater/CGDGShallowWater.jl}:
 \begin{itemize}
@@ -429,7 +519,21 @@ products at the quadrature points; \code{initial\_state}, \code{total\_mass}, \c
 \code{center\_values}.
 \item \code{examples/cgdg\_galewsky.jl}: Galewsky test on the fan triangles of the hexagonal mesh or of
 the cubed sphere, or on icosahedral triangles, RK4.
-\item \code{test/cgdg.jl}: identities, conservation, block structure.
+\item \code{test/cgdg.jl}: identities, conservation, block structure; for V2 the tangent bases, mass
+and exact energy rate, and the vorticity of solid-body rotation.
+\end{itemize}
+\code{src/ShallowWater/CGDGV2ShallowWater.jl} (Section~\ref{sec:v2}):
+\begin{itemize}
+\item \code{CGDGV2ShallowWater(dm, N; gravity, coriolis, degree=3N+3, tol=1e-13)} builds a V1 model
+(\code{upwind=0}) for the spaces, the quadrature and $\G$, the node coordinates of $\W_h$ and the
+tangent bases; the state vector is $[a;b;h]$ (\code{state\_dofs}, \code{height\_dofs}).
+\item \code{state\_points}, \code{state\_load}: $\tilde\bu$ at the quadrature points and the load
+$\int\bw\cdot\mathbf v$; \code{solve\_state\_mass}: the preconditioned CG for the $h$-weighted mass matrix,
+warm-started with the tendency of the previous stage.
+\item \code{tendency!}, \code{initial\_state} (L2 projections), \code{total\_energy},
+\code{potential\_enstrophy}, \code{absolute\_vorticity}, \code{relative\_vorticity},
+\code{max\_wavenumber} (power iteration on the operator above).
+\item \code{examples/cgdg\_galewsky.jl \dots{} v2} runs the Galewsky test with V2.
 \end{itemize}
 The current version is serial and on the CPU; the sparse interpolation matrices are simple but
 memory heavy. Cell-local kernels as in \code{NonlinearShallowWater} are the obvious next step.
