@@ -136,10 +136,24 @@ reference space $\hat U$ is chosen as small as possible under the condition
 \hat\nabla\hat\psi\in\hat U\qquad\text{for all }\hat\psi\in P_{N+1},
 \end{equation}
 which gives $\hat U=P_N\times P_N$, the space of Dumbser's V1. Both components use the nodal basis of
-\code{Discontinuous(N)} (the nodes of $P_N$ in the interior of the triangle), so a cell has
-$(N+1)(N+2)$ velocity unknowns: 2, 6, 12 for $N=0,1,2$ (\code{CovariantVelocity}). $\hat U$ is also
-closed under the rotation by $90^\circ$, $Q\hat U=\hat U$, which the Coriolis term needs
-(Section~\ref{sec:kites}).
+\code{Discontinuous(N)} (for $N\ge1$ the equidistant nodes of $P_N$, vertices included, for $N=0$ the
+centroid), so a cell has $(N+1)(N+2)$ velocity unknowns: 2, 6, 12 for $N=0,1,2$
+(\code{CovariantVelocity}). Nodes on the cell boundary belong to the cell alone; the neighbour has its
+own unknowns at the same point. $\hat U$ is also closed under the rotation by $90^\circ$, $Q\hat U=\hat U$,
+which the Coriolis term needs (Section~\ref{sec:kites}). Figure~\ref{fig:dofs_reference} shows both sets
+of unknowns on the reference triangle.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/cgdg_dofs_reference.png}
+\caption{Unknowns of V1 on the reference triangle $\hat T$ for $N=0,1,2$. Black: nodes of the continuous
+space $\W_h=P_{N+1}$ (height $h$, absolute vorticity $\omega$, kinetic energy $K$), Gauss--Lobatto points
+on the edges, shared with the neighbours. Open circles with arrows: nodes of the broken velocity space
+$\hat U=P_N\times P_N$, two unknowns per node, the covariant components $\hat u_1$ (red, along $\xi$) and
+$\hat u_2$ (blue, along $\eta$). The velocity nodes lie at the vertices and on the edges for $N\ge1$;
+they are drawn slightly towards the interior to show that they are not shared.}
+\label{fig:dofs_reference}
+\end{figure}
 
 \begin{lemma}[Exact gradient]\label{lem:exact}
 For every $\psi\in\W_h$ the surface gradient $\nabla\psi$ lies in $\U_h$, also on the curved spherical
@@ -192,6 +206,35 @@ Voronoi meshes, the cubed sphere and other quadrilateral meshes are all handled 
 triangle meshes are used directly. Two fan triangles that share a primal edge form exactly the
 edge-based dual cell $R_j$ of Dumbser's variants V3 and V4, so the same subdivision carries the later
 variants on polygonal meshes.
+
+The reference map of a fan triangle sends $(-1,-1)\mapsto w_i$, $(1,-1)\mapsto w_{i+1}$ and
+$(-1,1)\mapsto c$. The covariant component $\hat u_1=\bu\cdot\partial_\xi\bx$ is therefore taken along
+the primal edge, and $\hat u_2=\bu\cdot\partial_\eta\bx$ along the spoke from $w_i$ to the centre
+(Figure~\ref{fig:dofs_fan}). For $N=1$ a hexagon carries the continuous $P_2$ nodes at its vertices, at
+the midpoints of its edges, at the midpoints of the six spokes and at the centre, and $6\times6$ velocity
+unknowns. Figure~\ref{fig:fan_meshes} shows the two fan meshes used in the results.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/cgdg_dofs_fan.png}
+\caption{Two neighbouring hexagons split into fan triangles (primal edges solid, spokes dashed) with the
+unknowns of V1 for $N=1$. Black: continuous $P_2$ nodes of $h$, $\omega$, $K$. Open circles: velocity
+nodes at the three vertices of every fan triangle (drawn towards the triangle centre), each with the
+covariant components $\hat u_1$ along the primal edge (red) and $\hat u_2$ along the spoke towards the
+centre (blue). Shaded: the two fan triangles at one primal edge, which form the edge-based dual cell
+$R_j$ of Dumbser's V3/V4.}
+\label{fig:dofs_fan}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/cgdg_fan_meshes.png}
+\caption{Fan meshes on the sphere (coarse versions of the meshes of Section~\ref{sec:results}). Black:
+primal edges; grey: spokes to the cell centres. Left: hexagonal mesh of level 2 (150 hexagons and 12
+pentagons). Right: cubed sphere with $4\times4$ cells per face, every quadrilateral split into four
+triangles.}
+\label{fig:fan_meshes}
+\end{figure}
 
 \begin{center}
 \begin{tabular}{lcccc}
