@@ -341,7 +341,8 @@ $1.2\cdot10^{-4}$); kites, GLL: $4.5\cdot10^{-3}\,\mathrm{s}^{-1}$; cubed sphere
 \item[$\hat U=Q_{N,N+1}\times Q_{N+1,N}$] the broken Nédélec space, the smallest tensor space with
 $\partial_\xi\hat\psi$, $\partial_\eta\hat\psi$ for $\hat\psi\in Q_{N+1}$ ($2(N+1)(N+2)$ unknowns per cell;
 first component on Gauss nodes in $\xi$ and GLL nodes in $\eta$, the second the other way round). All
-Galewsky runs (kites with Gauss and GLL, cubed sphere with GLL) stay smooth for 6 days. But the rotation
+Galewsky runs (kites with Gauss and GLL, cubed sphere with GLL) stay smooth for 6 days
+(Figure~\ref{fig:galewsky_quads}). But the rotation
 $Q$ of the PV flux maps $Q_{N,N+1}\times Q_{N+1,N}$ onto $Q_{N+1,N}\times Q_{N,N+1}$, i.e.\ out of the
 space, and its projection back loses one order: the tendency of the exact steady state of Williamson
 case~2 decreases only like $O(h)$ for $N=1$, on kites and on the cubed sphere alike (with $Q_{N+1}^2$:
@@ -349,6 +350,15 @@ $O(h^2)$), and the Williamson errors stagnate. The projection of the velocity it
 full order, so this is not the loss of approximation of Nédélec spaces on non-parallelograms, but the
 finite-element form of the Coriolis problem of the C grid on quadrilaterals.
 \end{description}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/cgdg_galewsky_quads.png}
+\caption{The rejected quadrilateral variants with the broken Nédélec velocity: Galewsky jet, relative
+vorticity at day 6, $N=1$, $\approx180$~km, on kites (Gauss and GLL quadrature) and on the cubed sphere
+(GLL). The runs are smooth, but the Coriolis term is only first-order consistent.}
+\label{fig:galewsky_quads}
+\end{figure}
+
 On triangles $\hat U=P_N^2$ is at the same time the smallest space with the exact gradient and closed
 under the rotation, $Q P_N^2=P_N^2$. No velocity space on quadrilaterals has both properties. In
 addition, kites need twice as many unknowns as fan triangles with the same number of cells and a time
