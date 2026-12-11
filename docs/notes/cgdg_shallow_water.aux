@@ -1,0 +1,175 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyperFirstAtBeginDocument{\AtBeginDocument}
+\HyperFirstAtBeginDocument{\ifx\hyper@anchor\@undefined
+\global\let\oldcontentsline\contentsline
+\gdef\contentsline#1#2#3#4{\oldcontentsline{#1}{#2}{#3}}
+\global\let\oldnewlabel\newlabel
+\gdef\newlabel#1#2{\newlabelxx{#1}#2}
+\gdef\newlabelxx#1#2#3#4#5#6{\oldnewlabel{#1}{{#2}{#3}}}
+\AtEndDocument{\ifx\hyper@anchor\@undefined
+\let\contentsline\oldcontentsline
+\let\newlabel\oldnewlabel
+\fi}
+\fi}
+\global\let\hyper@last\relax 
+\gdef\HyperFirstAtBeginDocument#1{#1}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\@writefile{toc}{\contentsline {chapter}{\numberline {1}Equations and common setting}{3}{chapter.1}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{ch:setting}{{1}{3}{Equations and common setting}{chapter.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {1.1}Equations}{3}{section.1.1}\protected@file@percent }
+\newlabel{eq:sw}{{1.1}{3}{Equations}{equation.1.1.1}{}}
+\newlabel{eq:swc}{{1.2}{3}{Equations}{equation.1.1.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {1.2}Dumbser's four variants}{3}{section.1.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1.1}{\ignorespaces Unknowns of the variants for $N=1$ on two neighbouring triangles. Black dots: continuous $P_2$ height (shared); black squares: DG $P_1$ height of V4 (per triangle). V1, V1c: covariant velocity components at the three nodes of every triangle (red along $\xi $, blue along $\eta $), not shared. V2: two tangent components at every $P_2$ node (shared). V3, V4: the dual cell $R_j$ of the common edge (shaded), formed by the two sub-triangles edge--barycentre, with dual faces (dashed) from the barycentres to the vertices; the velocity has two components in a fixed tangent basis of the edge (green, purple) at the four nodes of $R_j$ (the two vertices and the two barycentres), continuous across the edge inside $R_j$. Only the dual cell of the common edge is drawn.}}{4}{figure.1.1}\protected@file@percent }
+\newlabel{fig:dofs_variants}{{1.1}{4}{Unknowns of the variants for $N=1$ on two neighbouring triangles. Black dots: continuous $P_2$ height (shared); black squares: DG $P_1$ height of V4 (per triangle). V1, V1c: covariant velocity components at the three nodes of every triangle (red along $\xi $, blue along $\eta $), not shared. V2: two tangent components at every $P_2$ node (shared). V3, V4: the dual cell $R_j$ of the common edge (shaded), formed by the two sub-triangles edge--barycentre, with dual faces (dashed) from the barycentres to the vertices; the velocity has two components in a fixed tangent basis of the edge (green, purple) at the four nodes of $R_j$ (the two vertices and the two barycentres), continuous across the edge inside $R_j$. Only the dual cell of the common edge is drawn}{figure.1.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {1.3}Mesh and cell maps}{4}{section.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.4}Continuous height space}{5}{section.1.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.5}Quadrature and assembly}{5}{section.1.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.6}Time stepping}{5}{section.1.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.7}Test cases}{5}{section.1.7}\protected@file@percent }
+\newlabel{sec:tests}{{1.7}{5}{Test cases}{section.1.7}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {2}Variant V1: covariant DG velocity, vector-invariant form}{6}{chapter.2}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{ch:v1}{{2}{6}{Variant V1: covariant DG velocity, vector-invariant form}{chapter.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2.1}Spaces and unknowns}{6}{section.2.1}\protected@file@percent }
+\newlabel{sec:covariant}{{2.1}{6}{Spaces and unknowns}{section.2.1}{}}
+\newlabel{eq:grad}{{2.1}{6}{Spaces and unknowns}{equation.2.1.1}{}}
+\newlabel{eq:U}{{2.2}{6}{Spaces and unknowns}{equation.2.1.2}{}}
+\newlabel{eq:condition}{{2.3}{6}{Spaces and unknowns}{equation.2.1.3}{}}
+\newlabel{lem:exact}{{2.1}{6}{Exact gradient}{lemma.2.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Discrete gradient without a mass matrix.}{6}{section*.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.1}{\ignorespaces Unknowns of V1 on the reference triangle $\hat  T$ for $N=0,1,2$. Black: nodes of the continuous space $\mathcal  {W}_h=P_{N+1}$ (height $h$, absolute vorticity $\omega $, kinetic energy $K$), Gauss--Lobatto points on the edges, shared with the neighbours. Open circles with arrows: nodes of the broken velocity space $\hat  U=P_N\times P_N$, two unknowns per node, the covariant components $\hat  u_1$ (red, along $\xi $) and $\hat  u_2$ (blue, along $\eta $). The velocity nodes lie at the vertices and on the edges for $N\ge 1$; they are drawn slightly towards the interior to show that they are not shared.}}{7}{figure.2.1}\protected@file@percent }
+\newlabel{fig:dofs_reference}{{2.1}{7}{Unknowns of V1 on the reference triangle $\hat T$ for $N=0,1,2$. Black: nodes of the continuous space $\W _h=P_{N+1}$ (height $h$, absolute vorticity $\omega $, kinetic energy $K$), Gauss--Lobatto points on the edges, shared with the neighbours. Open circles with arrows: nodes of the broken velocity space $\hat U=P_N\times P_N$, two unknowns per node, the covariant components $\hat u_1$ (red, along $\xi $) and $\hat u_2$ (blue, along $\eta $). The velocity nodes lie at the vertices and on the edges for $N\ge 1$; they are drawn slightly towards the interior to show that they are not shared}{figure.2.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Mass matrices.}{7}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2.2}Semi-discretization}{7}{section.2.2}\protected@file@percent }
+\newlabel{sec:scheme}{{2.2}{7}{Semi-discretization}{section.2.2}{}}
+\newlabel{eq:vort}{{2.4}{7}{Semi-discretization}{equation.2.2.4}{}}
+\newlabel{eq:flux}{{2.5}{7}{Semi-discretization}{equation.2.2.5}{}}
+\newlabel{eq:ke}{{2.6}{7}{Semi-discretization}{equation.2.2.6}{}}
+\newlabel{eq:mom}{{2.7}{7}{Semi-discretization}{equation.2.2.7}{}}
+\newlabel{eq:cont}{{2.8}{7}{Semi-discretization}{equation.2.2.8}{}}
+\newlabel{lem:metricfree}{{2.2}{7}{Metric-free curl and PV flux}{lemma.2.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2.3}Conservation}{8}{section.2.3}\protected@file@percent }
+\newlabel{prop:conservation}{{2.4}{8}{Conservation}{lemma.2.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2.4}Dissipation: jump modes}{8}{section.2.4}\protected@file@percent }
+\newlabel{sec:jumps}{{2.4}{8}{Dissipation: jump modes}{section.2.4}{}}
+\newlabel{eq:jump}{{2.9}{8}{Dissipation: jump modes}{equation.2.4.9}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2.5}Results}{9}{section.2.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Identities.}{9}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Williamson case 2}{9}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Galewsky jet}{9}{section*.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.2}{\ignorespaces V1, Galewsky jet, relative vorticity at day 6, icosahedral mesh of level 5, $N=1$, $\alpha =1$.}}{9}{figure.2.2}\protected@file@percent }
+\newlabel{fig:gal_v1}{{2.2}{9}{V1, Galewsky jet, relative vorticity at day 6, icosahedral mesh of level 5, $N=1$, $\alpha =1$}{figure.2.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2.6}Assessment}{9}{section.2.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {3}Variant V1c: V1 in conservation form}{10}{chapter.3}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{ch:v1c}{{3}{10}{Variant V1c: V1 in conservation form}{chapter.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.1}Spaces and unknowns}{10}{section.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.2}Semi-discretization}{10}{section.3.2}\protected@file@percent }
+\newlabel{eq:v1cmom}{{3.1}{10}{Semi-discretization}{equation.3.2.1}{}}
+\newlabel{eq:v1ccont}{{3.2}{10}{Semi-discretization}{equation.3.2.2}{}}
+\newlabel{eq:rusanov}{{3.3}{10}{Semi-discretization}{equation.3.2.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.3}Conservation}{11}{section.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.4}Dissipation}{11}{section.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.5}Results}{11}{section.3.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Williamson case 2}{11}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Galewsky jet}{11}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.6}Assessment}{11}{section.3.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {4}Variant V2: continuous state velocity}{12}{chapter.4}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{ch:v2}{{4}{12}{Variant V2: continuous state velocity}{chapter.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.1}Spaces and unknowns}{12}{section.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.2}Semi-discretization}{12}{section.4.2}\protected@file@percent }
+\newlabel{eq:v2aux}{{4.1}{12}{Semi-discretization}{equation.4.2.1}{}}
+\newlabel{eq:v2mom}{{4.2}{12}{Semi-discretization}{equation.4.2.2}{}}
+\newlabel{eq:v2cont}{{4.3}{12}{Semi-discretization}{equation.4.2.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{Gravity waves and time step.}{13}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.3}Conservation}{13}{section.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.4}Dissipation}{13}{section.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.5}Results}{13}{section.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Williamson case 2}{13}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Galewsky jet}{13}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.6}Assessment}{13}{section.4.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {5}Variant V3: velocity on the dual cells, continuous height}{14}{chapter.5}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{ch:v3}{{5}{14}{Variant V3: velocity on the dual cells, continuous height}{chapter.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.1}Spaces and unknowns}{14}{section.5.1}\protected@file@percent }
+\newlabel{sec:v34}{{5.1}{14}{Spaces and unknowns}{section.5.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.2}Semi-discretization}{14}{section.5.2}\protected@file@percent }
+\newlabel{eq:v34}{{5.1}{14}{Semi-discretization}{equation.5.2.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.3}Conservation}{14}{section.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.4}Dissipation}{15}{section.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.5}Results}{15}{section.5.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Williamson case 2}{15}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Galewsky jet}{15}{section*.13}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces V3, Galewsky jet, relative vorticity at day 6, icosahedral mesh of level 5, $N=1$, $\alpha =1$.}}{15}{figure.5.1}\protected@file@percent }
+\newlabel{fig:gal_v3}{{5.1}{15}{V3, Galewsky jet, relative vorticity at day 6, icosahedral mesh of level 5, $N=1$, $\alpha =1$}{figure.5.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.6}Assessment}{15}{section.5.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {6}Variant V4: velocity on the dual cells, DG height}{16}{chapter.6}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{ch:v4}{{6}{16}{Variant V4: velocity on the dual cells, DG height}{chapter.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.1}Spaces and unknowns}{16}{section.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.2}Semi-discretization}{16}{section.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.3}Conservation}{16}{section.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.4}Dissipation}{16}{section.6.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.5}Consistency with rotation}{16}{section.6.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.6}Results}{17}{section.6.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Williamson case 2}{17}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Galewsky jet}{17}{section*.15}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6.1}{\ignorespaces V4, Galewsky jet, relative vorticity at day 6, icosahedral mesh of level 5, $N=1$, $\alpha =1$.}}{17}{figure.6.1}\protected@file@percent }
+\newlabel{fig:gal_v4}{{6.1}{17}{V4, Galewsky jet, relative vorticity at day 6, icosahedral mesh of level 5, $N=1$, $\alpha =1$}{figure.6.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.7}Assessment}{17}{section.6.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {7}Comparison on triangles}{18}{chapter.7}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{ch:comparison}{{7}{18}{Comparison on triangles}{chapter.7}{}}
+\@writefile{toc}{\contentsline {paragraph}{Williamson case 2,}{18}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Galewsky jet,}{18}{section*.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Assessment.}{18}{section*.18}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7.1}{\ignorespaces Galewsky jet, relative vorticity at day 6 on the icosahedral mesh of level 5, $N=1$, all variants with their dissipation.}}{19}{figure.7.1}\protected@file@percent }
+\newlabel{fig:galewsky_tri}{{7.1}{19}{Galewsky jet, relative vorticity at day 6 on the icosahedral mesh of level 5, $N=1$, all variants with their dissipation}{figure.7.1}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {8}Implementation in \texttt  {dmplex}}{20}{chapter.8}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {chapter}{\numberline {9}Outlook}{21}{chapter.9}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{ch:outlook}{{9}{21}{Outlook}{chapter.9}{}}
+\newlabel{sec:outlook}{{9}{21}{Outlook}{chapter.9}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {A}Polygonal meshes}{22}{appendix.A}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{app:polygons}{{A}{22}{Polygonal meshes}{appendix.A}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {A.1}Fan triangles}{22}{section.A.1}\protected@file@percent }
+\newlabel{sec:polygons}{{A.1}{22}{Fan triangles}{section.A.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {A.2}Why sub-triangles and not sub-kites}{22}{section.A.2}\protected@file@percent }
+\newlabel{sec:kites}{{A.2}{22}{Why sub-triangles and not sub-kites}{section.A.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {A.1}{\ignorespaces Two neighbouring hexagons split into fan triangles (primal edges solid, spokes dashed) with the unknowns of V1 for $N=1$. Black: continuous $P_2$ nodes of $h$, $\omega $, $K$. Open circles: velocity nodes at the three vertices of every fan triangle (drawn towards the triangle centre), each with the covariant components $\hat  u_1$ along the primal edge (red) and $\hat  u_2$ along the spoke towards the centre (blue). Shaded: the two fan triangles at one primal edge, which form the edge-based dual cell $R_j$ of V3/V4.}}{23}{figure.A.1}\protected@file@percent }
+\newlabel{fig:dofs_fan}{{A.1}{23}{Two neighbouring hexagons split into fan triangles (primal edges solid, spokes dashed) with the unknowns of V1 for $N=1$. Black: continuous $P_2$ nodes of $h$, $\omega $, $K$. Open circles: velocity nodes at the three vertices of every fan triangle (drawn towards the triangle centre), each with the covariant components $\hat u_1$ along the primal edge (red) and $\hat u_2$ along the spoke towards the centre (blue). Shaded: the two fan triangles at one primal edge, which form the edge-based dual cell $R_j$ of V3/V4}{figure.A.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {A.3}V1 on fan triangles}{23}{section.A.3}\protected@file@percent }
+\newlabel{sec:results}{{A.3}{23}{V1 on fan triangles}{section.A.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.3.1}Discrete identities and conservation}{23}{subsection.A.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.3.2}Explicit time step}{23}{subsection.A.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {A.2}{\ignorespaces Fan meshes on the sphere. Black: primal edges; grey: spokes to the cell centres. Left: hexagonal mesh of level 2 (150 hexagons and 12 pentagons). Right: cubed sphere with $4\times 4$ cells per face, every quadrilateral split into four triangles.}}{24}{figure.A.2}\protected@file@percent }
+\newlabel{fig:fan_meshes}{{A.2}{24}{Fan meshes on the sphere. Black: primal edges; grey: spokes to the cell centres. Left: hexagonal mesh of level 2 (150 hexagons and 12 pentagons). Right: cubed sphere with $4\times 4$ cells per face, every quadrilateral split into four triangles}{figure.A.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.3.3}Williamson case 2}{24}{subsection.A.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.3.4}Galewsky jet}{24}{subsection.A.3.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {A.3}{\ignorespaces The rejected quadrilateral variants with the broken Nédélec velocity: Galewsky jet, relative vorticity at day 6, $N=1$, $\approx 180$\nobreakspace  {}km, on kites (Gauss and GLL quadrature) and on the cubed sphere (GLL). The runs are smooth, but the Coriolis term is only first-order consistent.}}{25}{figure.A.3}\protected@file@percent }
+\newlabel{fig:galewsky_quads}{{A.3}{25}{The rejected quadrilateral variants with the broken Nédélec velocity: Galewsky jet, relative vorticity at day 6, $N=1$, $\approx 180$~km, on kites (Gauss and GLL quadrature) and on the cubed sphere (GLL). The runs are smooth, but the Coriolis term is only first-order consistent}{figure.A.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {A.4}{\ignorespaces Galewsky jet, relative vorticity at day 6, $10^\circ $--$80^\circ $\tmspace  +\thinmuskip {.1667em}N, $N=1$, on the fan triangles of the hexagonal mesh (top) and of the cubed sphere (bottom).}}{26}{figure.A.4}\protected@file@percent }
+\newlabel{fig:galewsky}{{A.4}{26}{Galewsky jet, relative vorticity at day 6, $10^\circ $--$80^\circ $\,N, $N=1$, on the fan triangles of the hexagonal mesh (top) and of the cubed sphere (bottom)}{figure.A.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {A.4}V2 on fan triangles}{26}{section.A.4}\protected@file@percent }
+\newlabel{sec:v2fan}{{A.4}{26}{V2 on fan triangles}{section.A.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{Galewsky jet.}{26}{section*.19}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {A.5}{\ignorespaces Galewsky jet, relative vorticity at day 6, $N=1$, fan triangles of the cubed sphere: V1 with jump dissipation, V2 without dissipation, V2 with APVM $\tau =\Delta t/2$ and $\tau =\Delta t$ (top to bottom).}}{27}{figure.A.5}\protected@file@percent }
+\newlabel{fig:galewsky_v2}{{A.5}{27}{Galewsky jet, relative vorticity at day 6, $N=1$, fan triangles of the cubed sphere: V1 with jump dissipation, V2 without dissipation, V2 with APVM $\tau =\Delta t/2$ and $\tau =\Delta t$ (top to bottom)}{figure.A.5}{}}
+\@writefile{toc}{\contentsline {chapter}{References}{28}{appendix*.20}\protected@file@percent }

@@ -81,4 +81,24 @@
         scale = sum(m.weights .* (abs.(hq .* dot.(uq, duq)) .+ abs.((dot.(uq, uq) ./ 2 .+ m.gravity .* hq) .* dhq)))
         upwind == 0 ? (@test abs(rate) < 1e-12 * scale) : (@test rate < 0)
     end
+    @testset "V1 in conservation form" begin
+        c0, ch0 = 0.2, 1.0
+        cvel(x) = c0 * SVector(-x[2], x[1], 0.0)
+        chgt(x) = ch0 - (c0 + c0^2 / 2) * x[3]^2
+        res = map(2:3) do r
+            m = CGDGConservativeShallowWater(create_spherical_mesh(r), 1)
+            b = m.base
+            y = initial_state(m, cvel, chgt)
+            dy = similar(y)
+            tendency!(dy, y, m)
+            @test abs(sum(b.weights .* (b.IW * dy[height_dofs(m)]))) < 1e-14   # exact mass
+            rest = [zeros(length(velocity_dofs(m))); y[height_dofs(m)] .* 0 .+ 1.0]
+            tendency!(dy, rest, m)
+            @test norm(dy, Inf) < 1e-12                                           # lake at rest
+            tendency!(dy, y, m)
+            mq = dmplex.ShallowWater.point_vectors(b, dy[velocity_dofs(m)])
+            sqrt(sum(b.weights .* dot.(mq, mq)))                                  # W2 is steady
+        end
+        @test res[1] / res[2] > 1.8          # DG truncation error O(Δx^N); the solution converges with N+1
+    end
 end

@@ -1,4 +1,4 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[11pt,a4paper]{report}
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
@@ -10,8 +10,10 @@
 \newcommand{\bu}{\mathbf{u}}
 \newcommand{\bv}{\mathbf{v}}
 \newcommand{\bw}{\mathbf{w}}
+\newcommand{\bm}{\mathbf{m}}
 \newcommand{\bF}{\mathbf{F}}
 \newcommand{\bx}{\mathbf{x}}
+\newcommand{\bn}{\mathbf{n}}
 \newcommand{\rhat}{\hat{\mathbf{r}}}
 \newcommand{\U}{\mathcal{U}}
 \newcommand{\W}{\mathcal{W}}
@@ -21,12 +23,12 @@
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\Kst}{\mathbb{K}}
 \newcommand{\code}[1]{\texttt{#1}}
-\newtheorem{lemma}{Lemma}
-\newtheorem{proposition}{Proposition}
-\newtheorem{remark}{Remark}
+\newtheorem{lemma}{Lemma}[chapter]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{remark}[lemma]{Remark}
 
-\title{A staggered CG--DG scheme for the shallow-water equations on the sphere\\[2pt]
-\large Variants V1--V4 of Dumbser (2026) on triangles and on the fan triangles of polygonal meshes,\\
+\title{Staggered CG--DG schemes for the shallow-water equations on the sphere\\[4pt]
+\large Variants V1, V1c, V2, V3 and V4 of Dumbser (2026) on triangles,\\
 implemented in \code{dmplex.jl}}
 \author{Oswald Knoth}
 \date{Working notes, \today}
@@ -36,101 +38,163 @@ implemented in \code{dmplex.jl}}
 \maketitle
 
 \begin{abstract}
-Dumbser (arXiv:2612.09711) compares four staggered semi-implicit continuous--discontinuous
-Galerkin schemes for incompressible and weakly compressible flows on planar triangles. In the
-first variant (V1) the pressure is continuous of degree $N+1$ and the velocity discontinuous of
-degree $N$ on the same triangles, so that the gradient of every pressure lies exactly in the
-velocity space. These notes transfer V1 to the nonlinear rotating shallow-water equations on the
-sphere, in vector-invariant form and with explicit time stepping: the height, the absolute
-vorticity and the kinetic energy are continuous, the velocity is a \emph{covariant} broken field.
-The covariant representation keeps the exactness of the gradient on curved spherical cells. Polygonal
-meshes (hexagons, Voronoi cells, quadrilaterals) are split into fan triangles. The semi-discretization
-conserves mass and total energy exactly for every quadrature rule that is used for all integrals; the
-curl matrix and the potential-vorticity flux turn out to be metric free. A dissipation of the jumps of
-the mass flux across the edges removes the grid-scale velocity modes of the broken space and keeps the
-energy non-increasing. Sub-kites (quadrilaterals) were tested as an alternative and rejected: no
-quadrilateral velocity space is both minimal and closed under the rotation of the Coriolis term. Tests:
-discrete identities, Williamson case~2 and the Galewsky jet. Variant V2 adds a continuous tangent
-state velocity; in vector-invariant form, multiplied by the height, it conserves mass and energy without
-any edge terms, converges with order $N+1$ for $N\ge1$ and allows about twice the explicit time step of V1,
-but the Galewsky jet develops cell-scale noise. Variants V3 and V4 carry the velocity on the barycentric
-dual cells of the edges, with a continuous (V3) or discontinuous (V4) height. V3 is as accurate as V1 with a
-larger time step; V4 loses one order in the gradient and cannot represent geostrophic balance for $N=0$. A
-comparison of the four variants on icosahedral triangles closes the notes.
+Dumbser (arXiv:2612.09711) compares four staggered semi-implicit continuous--discontinuous Galerkin
+schemes for incompressible and weakly compressible flows on planar triangles. These notes transfer them
+to the nonlinear rotating shallow-water equations on the sphere, with explicit time stepping, on
+icosahedral triangle meshes. Every variant has a chapter of the same structure: spaces and unknowns,
+semi-discretization, conservation, dissipation, results (Williamson case~2 and the Galewsky jet on the
+same meshes) and an assessment.
+\begin{description}
+\item[V1] continuous height of degree $N+1$, discontinuous covariant velocity of degree $N$ on the same
+triangles, vector-invariant form; the gradient of the height lies exactly in the velocity space, also on
+curved cells; mass and energy are conserved, a dissipation of the jumps of the mass flux removes the
+grid-scale modes of the broken velocity.
+\item[V1c] the same spaces, but the momentum $h\bu$ is the unknown and the momentum equation is in
+conservation form, with the DG flux $\bm\otimes\bv$ and Dumbser's Rusanov flux, as in his V1.
+\item[V2] in addition a continuous tangent state velocity; conserves mass and energy without edge terms
+and allows twice the time step, but the Galewsky jet develops cell-scale noise.
+\item[V3, V4] the velocity on the barycentric dual cells of the edges, with a continuous (V3) or
+discontinuous (V4) height.
+\end{description}
+A comparison chapter closes the notes; polygonal meshes and the rejected quadrilateral variants are
+collected in the appendix.
 \end{abstract}
 
 \tableofcontents
 
 %======================================================================
+\chapter{Equations and common setting}\label{ch:setting}
+
 \section{Equations}
 On the sphere with radius $a$, rotation rate $\Omega$ and the radial unit vector $\rhat$, the
-rotating shallow-water equations in vector-invariant form read
+rotating shallow-water equations in \emph{vector-invariant form} read
 \begin{equation}\label{eq:sw}
 \partial_t\bu+q\,\rhat\times\bF+\nabla(K+gh)=0,\qquad
 \partial_th+\nabla\cdot\bF=0,
 \end{equation}
 with the mass flux $\bF=h\bu$, the kinetic energy $K=\tfrac12|\bu|^2$, the absolute vorticity
 $\omega=\zeta+f=\rhat\cdot\nabla\times\bu+f$, $f=2\Omega\sin\varphi$, and the potential vorticity
-$q=\omega/h$. Smooth solutions conserve the mass $\int h$, the energy
+$q=\omega/h$. In \emph{conservation form}, with the momentum $\bm=h\bu$ and the velocity $\bv=\bm/h$,
+\begin{equation}\label{eq:swc}
+\partial_t\bm+\nabla\cdot(\bm\otimes\bv)+f\,\rhat\times\bm+gh\nabla h=0,\qquad
+\partial_th+\nabla\cdot\bm=0,
+\end{equation}
+where $\nabla\cdot$ is the covariant divergence on the sphere, i.e.\ the tangential part of the Cartesian
+surface divergence. Smooth solutions conserve the mass $\int h$, the energy
 $E=\int\bigl(\tfrac12h|\bu|^2+\tfrac12gh^2\bigr)$ and the potential enstrophy $\int\tfrac12h q^2$.
 All computations use $a=\Omega=1$; heights are measured in units of 10~km.
 
-%======================================================================
-\section{From Dumbser's V1 to the shallow-water equations on the sphere}
-\subsection{The planar scheme}
-In V1 of Dumbser (2026) the pressure $\tilde p_h$ lies in the continuous Lagrange space
-$\W_h^{N+1}$ and the velocity $\bv_h$ in the discontinuous space $\U_h^N$ of the same triangles.
-With the DG mass matrix $D_{ac}=\int\phi_a\phi_c$ and $\mathbf K_{cp}=\int\phi_c\nabla\psi_p$ the
-discrete gradient $\nabla^p_c=D^{-1}_{ca}\mathbf K_{ap}$ maps $\W_h^{N+1}$ into $\U_h^N$ and is
-\emph{exact}, $\phi_c\nabla^q_cZ_q=\nabla\tilde Z_h$, because the gradient of a continuous piecewise
-polynomial of degree $N+1$ is a piecewise polynomial of degree $N$. The dual operator
-$\tilde\nabla^c_p=-\mathbf K_{cp}$ is the distributional derivative tested with $\psi_p$; the
-composition is the stiffness matrix of $\W_h^{N+1}$, and the identities
-$\tilde\nabla\cdot(\nabla\times a)=0$, $\tilde\nabla\times\nabla Z=0$ follow from the discrete
-Schwarz theorem. In V1 the convective terms are explicit (DG with Rusanov flux) and the pressure is
-implicit; the pressure system is derived at the fully discrete level.
-
-\subsection{What changes here}
+\section{Dumbser's four variants}
+In all variants of Dumbser (2026) the pressure (here: the height) and the velocity are staggered so that
+the discrete gradient and divergence are adjoint and the pressure system is symmetric. They differ in
+where the velocity lives:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & pressure / height & velocity\\
+\midrule
+V1 & continuous, $P_{N+1}$ on $T$ & DG, $P_N$ on the triangles $T$\\
+V2 & continuous, $P_{N+1}$ & continuous state velocity $P_{N+1}$ and DG flux velocity $P_N$\\
+V3 & continuous, $P_{N+1}$ & $P_N$ on the barycentric dual cells $R_j$, continuous inside $R_j$\\
+V4 & DG, $P_N$ on $T$ & as V3\\
+\bottomrule
+\end{tabular}
+\end{center}
+In Dumbser's schemes the convective terms are explicit (DG with a Rusanov flux) and the pressure is
+implicit. Here
 \begin{enumerate}
-\item The domain is the sphere: cells are curved, the velocity is a tangent vector field.
-\item The equations are the shallow-water equations; the height plays the role of the density
-(weakly compressible Euler) and $gh$ that of the pressure.
-\item The nonlinear terms are written in vector-invariant form, with the vorticity in the
-continuous space, as in the compatible finite-element models of Cotter and Shipton (2012) and
-in \code{NonlinearShallowWater} of \code{dmplex}; no Riemann solver is needed.
-\item The time stepping is explicit (classical Runge--Kutta); the gravity term is not treated
-implicitly here. The semi-implicit height stage of Section~\ref{sec:outlook} is the next step.
-\item Polygonal meshes are handled by subdivision into fan triangles.
+\item the domain is the sphere: the cells are curved, the velocity is a tangent vector field;
+\item the equations are the shallow-water equations; the height plays the role of the density (weakly
+compressible Euler) and $gh$ that of the pressure;
+\item V1, V2, V3 and V4 use the vector-invariant form \eqref{eq:sw} with the vorticity in a continuous
+space, as the compatible finite-element models of Cotter and Shipton (2012); V1c uses the conservation
+form \eqref{eq:swc} with the DG convection of Dumbser's V1;
+\item the time stepping is explicit (classical Runge--Kutta); the semi-implicit height stage is
+outlined in Chapter~\ref{ch:outlook};
+\item for the time being only triangle meshes are used; polygonal meshes are split into fan triangles
+(Appendix~\ref{app:polygons}).
 \end{enumerate}
+Figure~\ref{fig:dofs_variants} shows the unknowns of all variants for $N=1$.
 
-%======================================================================
-\section{Discretization in space}\label{sec:spaces}
-\subsection{Cell maps}
-Every cell $T$ of a triangle mesh on the unit sphere is the image of the reference
-triangle $\hat T$ with vertices $(-1,-1),(1,-1),(-1,1)$ under
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/cgdg_dofs_variants.png}
+\caption{Unknowns of the variants for $N=1$ on two neighbouring triangles. Black dots: continuous $P_2$
+height (shared); black squares: DG $P_1$ height of V4 (per triangle). V1, V1c: covariant velocity
+components at the three nodes of every triangle (red along $\xi$, blue along $\eta$), not shared. V2:
+two tangent components at every $P_2$ node (shared). V3, V4: the dual cell $R_j$ of the common edge
+(shaded), formed by the two sub-triangles edge--barycentre, with dual faces (dashed) from the barycentres
+to the vertices; the velocity has two components in a fixed tangent basis of the edge (green, purple) at
+the four nodes of $R_j$ (the two vertices and the two barycentres), continuous across the edge inside
+$R_j$. Only the dual cell of the common edge is drawn.}
+\label{fig:dofs_variants}
+\end{figure}
+
+\section{Mesh and cell maps}
+Every cell $T$ of a triangle mesh on the unit sphere is the image of the reference triangle $\hat T$
+with vertices $(-1,-1),(1,-1),(-1,1)$ under
 \[
 \Phi_T(\xi)=\frac{X(\xi)}{|X(\xi)|},\qquad X(\xi)=\sum_i N_i(\xi)\,\bx_i ,
 \]
-the linear interpolant $X$ of the vertices $\bx_i$, radially
-projected onto the sphere (\code{CellMap}). Straight reference edges become great-circle arcs, the
-cells tile the sphere exactly, and neighbouring cells share their edges point by point. With the
-$3\times2$ Jacobian $J=\partial\bx/\partial\xi$ (its columns are tangent to the sphere), the metric
-$G=J^{\mathsf T}J$ and the area element $\det J=\sqrt{\det G}$, integrals over $T$ are
-$\int_T f\,dA=\int_{\hat T}f\circ\Phi_T\,\det J\,d\xi$.
+the linear interpolant $X$ of the vertices $\bx_i$, radially projected onto the sphere (\code{CellMap}).
+Straight reference edges become great-circle arcs, the cells tile the sphere exactly, and neighbouring
+cells share their edges point by point, so the traces of two neighbours at an edge point are tangent
+vectors of the same tangent plane. With the $3\times2$ Jacobian $J=\partial\bx/\partial\xi$ (its columns
+are tangent to the sphere), the metric $G=J^{\mathsf T}J$ and the area element $\det J=\sqrt{\det G}$,
+integrals over $T$ are $\int_T f\,dA=\int_{\hat T}f\circ\Phi_T\,\det J\,d\xi$. The meshes are the
+icosahedral meshes of level $r$ with $20\cdot4^r$ triangles (\code{create\_spherical\_mesh(r)}),
+$\Delta x=\sqrt{4\pi a^2/n_{\mathrm{cells}}}$.
 
-\subsection{Height space}
+\section{Continuous height space}
 $\W_h$ is the continuous Lagrange space of order $N+1$, $\hat\psi\in P_{N+1}$, with Gauss--Lobatto
-points on the edges (\code{Lagrange(N+1)} of \code{dmplex}, the Blyth--Pozrikidis nodes). The height $h$, the absolute vorticity $\omega$ and the
-kinetic energy $K$ lie in $\W_h$; the functions $\psi_p$ are scalar, so no Piola map is involved.
+points on the edges (\code{Lagrange(N+1)} of \code{dmplex}, the Blyth--Pozrikidis nodes), basis $\psi_p$,
+mass matrix $\M=\int\psi_p\psi_q$. It carries the height in V1, V1c, V2 and V3, and in all variants
+the absolute vorticity $\omega$ (and, except in V4, the kinetic energy $K$); the functions are
+scalar, so no Piola map is involved. A continuous space of degree $k$ has about $k^2/2$ unknowns per
+triangle on an icosahedral mesh ($V/T=1/2$, $E/T=3/2$).
 
-\subsection{Covariant broken velocity}\label{sec:covariant}
+\section{Quadrature and assembly}
+All integrals use one quadrature rule per cell: a Gauss rule exact for reference polynomials of
+degree $3N+3$ (as in Dumbser 2026; a collapsed Gauss rule on the triangle). The setup stores, for all
+quadrature points $\bx_q$ of all cells, the weights $w_q\det J$, the radial unit vector $\rhat_q$ and
+sparse matrices from the coefficients to the point values, e.g.\ $(I_Wh)_q=h(\bx_q)$ and the three
+Cartesian components $I_{U,k}$ of the velocity. Every integral of the schemes is then a weighted sum over
+the points, e.g.\ $\M=I_W^{\mathsf T}\mathrm{diag}(w\det J)I_W$, and the nonlinear terms are formed
+pointwise. Because one rule is used throughout, the discrete $L^2$ projections are exact adjoints in the
+discrete inner product, which is all the conservation proofs need. Edge integrals use $N+2$ Gauss points.
+
+\section{Time stepping}
+Classical RK4. The fastest gravity wave of a variant has the frequency $\sqrt{gH}\,k_{\max}$, where
+$k_{\max}^2$ is the largest eigenvalue of the discrete operator $-\mathrm{div}\circ\mathrm{grad}$ of the
+variant relative to its height mass matrix (\code{max\_wavenumber}, power iteration). The time step is
+$\Delta t=c\cdot2.8/\bigl((\sqrt{gH}+U)\,k_{\max}\bigr)$ (RK4 is stable on the imaginary axis up to
+$2\sqrt2$), with $c=0.8$ for the Galewsky jet and $c=0.25$ for Williamson case~2.
+
+\section{Test cases}\label{sec:tests}
+\begin{description}
+\item[Williamson case 2] steady geostrophic flow, $u_0=2\pi a/12\,\mathrm{days}$,
+$gh_0=2.94\cdot10^4\,\mathrm{m^2s^{-2}}$, one day; relative $L^2$ errors $e_h$, $e_u$ and observed orders
+(in brackets) on the icosahedral meshes of level $r=2,\dots,5$ ($r\le4$ for $N=2$), $N=0,1,2$. Unless
+stated otherwise without dissipation, i.e.\ with the energy-conserving form of the variant.
+\item[Galewsky jet] the barotropically unstable jet of Galewsky et al.\ (2004) with its perturbation,
+six days, icosahedral mesh of level 5 (20480 triangles, $\Delta x\approx158$~km), $N=1$, with the
+dissipation of the variant ($\alpha=1$). Reported: the relative changes of energy and potential enstrophy
+after six days, $\max|\zeta|$ at day 6, the wall time per step on one laptop core (several runs in
+parallel, so only roughly comparable), and the relative vorticity at day 6 between $10^\circ$ and
+$80^\circ$\,N.
+\end{description}
+
+%======================================================================
+\chapter{Variant V1: covariant DG velocity, vector-invariant form}\label{ch:v1}
+
+\section{Spaces and unknowns}\label{sec:covariant}
 The surface gradient of $\psi=\hat\psi\circ\Phi_T^{-1}$ is
 \begin{equation}\label{eq:grad}
 \nabla\psi=J\,G^{-1}\,\hat\nabla\hat\psi ,
 \end{equation}
 i.e.\ its \emph{covariant} components $J^{\mathsf T}\nabla\psi$ are the reference derivatives
-$\hat\nabla\hat\psi$, whatever the (non-polynomial) map. This suggests to represent the velocity by
-its covariant components,
+$\hat\nabla\hat\psi$, whatever the (non-polynomial) map. The velocity is therefore represented by its
+covariant components,
 \begin{equation}\label{eq:U}
 \U_h=\bigl\{\bu:\ \bu|_T=J\,G^{-1}\,\hat\bu\circ\Phi_T^{-1},\ \hat\bu=(\hat u_1,\hat u_2)\in\hat U\bigr\},
 \end{equation}
@@ -144,10 +208,10 @@ reference space $\hat U$ is chosen as small as possible under the condition
 which gives $\hat U=P_N\times P_N$, the space of Dumbser's V1. Both components use the nodal basis of
 \code{Discontinuous(N)} (for $N\ge1$ the equidistant nodes of $P_N$, vertices included, for $N=0$ the
 centroid), so a cell has $(N+1)(N+2)$ velocity unknowns: 2, 6, 12 for $N=0,1,2$
-(\code{CovariantVelocity}). Nodes on the cell boundary belong to the cell alone; the neighbour has its
-own unknowns at the same point. $\hat U$ is also closed under the rotation by $90^\circ$, $Q\hat U=\hat U$,
-which the Coriolis term needs (Section~\ref{sec:kites}). Figure~\ref{fig:dofs_reference} shows both sets
-of unknowns on the reference triangle.
+(\code{CovariantVelocity}). Nodes on the cell boundary belong to the cell alone. $\hat U$ is also closed
+under the rotation by $90^\circ$, $Q\hat U=\hat U$, which the Coriolis term needs
+(Appendix~\ref{sec:kites}). Per triangle and $N=1$: 6 velocity and 2 height unknowns
+(Figures~\ref{fig:dofs_variants} and~\ref{fig:dofs_reference}).
 
 \begin{figure}[ht]
 \centering
@@ -174,91 +238,21 @@ A Cartesian representation of the velocity (three polynomial components and a ta
 would lose this exactness on curved cells, because $JG^{-1}$ is not polynomial. Lemma~\ref{lem:exact}
 is the spherical counterpart of Dumbser's identity $\phi_c\nabla^q_cZ_q=\nabla\tilde Z_h$.
 
-\subsection{Discrete gradient without a mass matrix}
-Since the velocity basis is nodal, a function of $\U_h$ is determined by the values of its reference
-components at the nodes $\xi_j$ (component $c_j$). By Lemma~\ref{lem:exact} the gradient of
-$\psi_p$ is therefore given by the nodal values of its reference derivatives,
-\[
-\G_{j,p}=\partial_{\xi_{c_j}}\hat\psi_p(\xi_j).
-\]
-This is Dumbser's primary gradient $\nabla^p_c=D^{-1}\mathbf K$, obtained by interpolation instead of a
-solve; it is exact, not a projection. The dual divergence is its adjoint,
-$\int\nabla\psi_p\cdot\bw_h=(\G^{\mathsf T}\D\bw)_p$, and $\G^{\mathsf T}\D\G=\Kst$ is the stiffness
-matrix of $\W_h$.
+\paragraph{Discrete gradient without a mass matrix.} Since the velocity basis is nodal, a function of
+$\U_h$ is determined by the values of its reference components at the nodes $\xi_j$ (component $c_j$).
+By Lemma~\ref{lem:exact} the gradient of $\psi_p$ is given by the nodal values of its reference
+derivatives, $\G_{j,p}=\partial_{\xi_{c_j}}\hat\psi_p(\xi_j)$. This is Dumbser's primary gradient
+$\nabla^p_c=D^{-1}\mathbf K$, obtained by interpolation instead of a solve; it is exact, not a
+projection. The dual divergence is its adjoint, $\int\nabla\psi_p\cdot\bw_h=(\G^{\mathsf T}\D\bw)_p$, and
+$\G^{\mathsf T}\D\G=\Kst$ is the stiffness matrix of $\W_h$.
 
-\subsection{Quadrature and assembly}
-All integrals use one quadrature rule per cell: a Gauss rule exact for reference polynomials of
-degree $3N+3$ (as in Dumbser 2026; a collapsed Gauss rule on the triangle). The setup stores, for all
-quadrature points $\bx_q$ of all cells, the weights $w_q\det J$, the radial unit vector $\rhat_q$ and
-sparse matrices from the coefficients to the point values:
-\[
-(I_W h)_q=h(\bx_q),\qquad (I_{U,k}\bu)_q=\bu(\bx_q)\cdot\mathbf e_k\ (k=1,2,3),\qquad
-\bu(\bx_q)=\sum_jJG^{-1}\mathbf e_{c_j}\hat\phi_j(\xi_q)\,u_j .
-\]
-Every integral of the scheme is then a weighted sum over the points, e.g.\
-$\D=\sum_kI_{U,k}^{\mathsf T}\,\mathrm{diag}(w\det J)\,I_{U,k}$, $\M=I_W^{\mathsf T}\mathrm{diag}(w\det J)I_W$,
-and the nonlinear terms ($h\bu$, $|\bu|^2$, $q\,\rhat\times\bF$) are formed pointwise. Because one rule
-is used throughout, the discrete $L^2$ projections are exact adjoints in the discrete inner product,
-which is all the conservation proofs need.
+\paragraph{Mass matrices.} $\D|_T=\bigl(\int_{\hat T}\hat\phi_i\hat\phi_j\,(G^{-1})_{c_ic_j}\det J\,d\xi\bigr)$
+is block diagonal, one dense block of size $(N+1)(N+2)$ per triangle, inverted once. $\M$ is the global
+mass matrix of $\W_h$, factorized once (sparse Cholesky); every stage needs three solves with it
+($\omega$, $K$, $\dot h$). On triangles there is no positive nodal quadrature that would make $\M$
+diagonal for $N\ge1$.
 
-%======================================================================
-\section{Polygonal meshes: fan triangles}\label{sec:polygons}
-A polygonal cell with vertices $w_1,\dots,w_n$ (counter-clockwise) and centre $c$ (the Voronoi generator or
-the centroid, \code{cell\_centers}) is split into the $n$ triangles $(w_i,w_{i+1},c)$, one per primal
-edge (\code{create\_fan\_mesh}, label \code{fan\_parent\_cell}). On the fan mesh $\W_h$ is the ordinary
-continuous space (a macro element on every polygon, with the centre and the spokes as interior entities)
-and $\U_h$ the covariant broken space; Lemma~\ref{lem:exact} holds triangle by triangle. Hexagonal and
-Voronoi meshes, the cubed sphere and other quadrilateral meshes are all handled in this way; icosahedral
-triangle meshes are used directly. Two fan triangles that share a primal edge form exactly the
-edge-based dual cell $R_j$ of Dumbser's variants V3 and V4, so the same subdivision carries the later
-variants on polygonal meshes.
-
-The reference map of a fan triangle sends $(-1,-1)\mapsto w_i$, $(1,-1)\mapsto w_{i+1}$ and
-$(-1,1)\mapsto c$. The covariant component $\hat u_1=\bu\cdot\partial_\xi\bx$ is therefore taken along
-the primal edge, and $\hat u_2=\bu\cdot\partial_\eta\bx$ along the spoke from $w_i$ to the centre
-(Figure~\ref{fig:dofs_fan}). For $N=1$ a hexagon carries the continuous $P_2$ nodes at its vertices, at
-the midpoints of its edges, at the midpoints of the six spokes and at the centre, and $6\times6$ velocity
-unknowns. Figure~\ref{fig:fan_meshes} shows the two fan meshes used in the results.
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=0.92\textwidth]{figures/cgdg_dofs_fan.png}
-\caption{Two neighbouring hexagons split into fan triangles (primal edges solid, spokes dashed) with the
-unknowns of V1 for $N=1$. Black: continuous $P_2$ nodes of $h$, $\omega$, $K$. Open circles: velocity
-nodes at the three vertices of every fan triangle (drawn towards the triangle centre), each with the
-covariant components $\hat u_1$ along the primal edge (red) and $\hat u_2$ along the spoke towards the
-centre (blue). Shaded: the two fan triangles at one primal edge, which form the edge-based dual cell
-$R_j$ of Dumbser's V3/V4.}
-\label{fig:dofs_fan}
-\end{figure}
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=\textwidth]{figures/cgdg_fan_meshes.png}
-\caption{Fan meshes on the sphere (coarse versions of the meshes of Section~\ref{sec:results}). Black:
-primal edges; grey: spokes to the cell centres. Left: hexagonal mesh of level 2 (150 hexagons and 12
-pentagons). Right: cubed sphere with $4\times4$ cells per face, every quadrilateral split into four
-triangles.}
-\label{fig:fan_meshes}
-\end{figure}
-
-\begin{center}
-\begin{tabular}{lcccc}
-\toprule
-per hexagon & cells & $\W_h$ nodes & $\U_h$ dofs & $\W_h$, $\U_h$ for $N=1$\\
-\midrule
-fan triangles & 6 & $3(N+1)^2$ & $6\,(N+1)(N+2)$ & 12, 36\\
-\bottomrule
-\end{tabular}
-\end{center}
-(Counts per hexagon on a hexagonal mesh, shared entities divided among the cells.) The interior
-unknowns of $\W_h$ (the centre and the spoke nodes) could be eliminated per polygon (static
-condensation) in a later semi-implicit version.
-
-%======================================================================
 \section{Semi-discretization}\label{sec:scheme}
-Let $\psi_p$ be the basis of $\W_h$ and $\phi_j$ that of $\U_h$. All integrals are evaluated with
-one quadrature rule $Q$ (Section~\ref{sec:mass}); $\M=\int\psi_p\psi_q$, $\D=\int\phi_i\cdot\phi_j$.
 Given $(\bu,h)\in\U_h\times\W_h$:
 \begin{align}
 \M\,\omega&=-\C\bu+\textstyle\int\psi_pf, &\C_{pj}&=\textstyle\int(\rhat\times\nabla\psi_p)\cdot\phi_j,
@@ -272,6 +266,36 @@ Given $(\bu,h)\in\U_h\times\W_h$:
 The weak vorticity \eqref{eq:vort} is Dumbser's dual curl; the gradient term of \eqref{eq:mom} needs
 no projection by Lemma~\ref{lem:exact}, i.e.\ $\dot\bu=\D^{-1}(\dots)-\G(K+gh)$.
 
+\begin{lemma}[Metric-free curl and PV flux]\label{lem:metricfree}
+With the rotation $Q=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$,
+\[
+\int_T(\rhat\times\nabla\psi)\cdot\bu=\int_{\hat T}(Q\hat\nabla\hat\psi)\cdot\hat\bu\,d\xi,\qquad
+\int_T\phi\cdot(q\,\rhat\times\bF)=\int_{\hat T}q\,\hat\phi\cdot(Q\hat\bF)\,d\xi .
+\]
+\end{lemma}
+\begin{proof}
+Write $J=E\hat J$ with an orthonormal tangent frame $E$; then $\rhat\times Ec=EQc$ and
+$\bu=E\hat J^{-\mathsf T}\hat\bu$. Hence
+$(\rhat\times\nabla\psi)\cdot\bu=\hat\nabla\hat\psi^{\mathsf T}\hat J^{-1}Q^{\mathsf T}\hat J^{-\mathsf T}\hat\bu$,
+and for every $2\times2$ matrix $A$, $AQA^{\mathsf T}=\det(A)\,Q$, so
+$\hat J^{-1}Q^{\mathsf T}\hat J^{-\mathsf T}=Q^{\mathsf T}/\det\hat J$; the factor cancels with
+$\det J=\det\hat J$. The second identity follows in the same way.
+\end{proof}
+The vorticity matrix $\C$ is therefore topological, and the PV flux needs only $q$ at the quadrature
+points. The metric enters only the mass matrices and the products $h\bu$ and $|\bu|^2$.
+
+\begin{lemma}[Compatibility]
+$\C\G=0$ (the vorticity of a gradient vanishes) and $\G\mathbf 1=0$.
+\end{lemma}
+\begin{proof}
+$(\C\G Z)_p=\int(\rhat\times\nabla\psi_p)\cdot\nabla\tilde Z$ with $\tilde Z\in\W_h$; by
+Lemma~\ref{lem:metricfree} this is
+$\sum_T\int_{\hat T}(Q\hat\nabla\hat\psi_p)\cdot\hat\nabla\hat Z\,d\xi$, which vanishes by the
+discrete Schwarz theorem (integration by parts on the reference cells; the continuous
+$\hat\psi_p,\hat Z$ make the edge terms cancel).
+\end{proof}
+
+\section{Conservation}
 \begin{proposition}[Conservation]\label{prop:conservation}
 For every quadrature rule used in all of \eqref{eq:vort}--\eqref{eq:cont} and in
 $E_h=Q\bigl(\tfrac12h|\bu|^2\bigr)+\tfrac g2h^{\mathsf T}\M h$, the semi-discretization conserves the
@@ -294,23 +318,22 @@ The proof uses only the adjointness of the discrete $L^2$ projections in the inn
 and the exactness of the gradient, as Lemmas A.1--A.3 of Dumbser (2026). Potential enstrophy is not
 conserved.
 
-\subsection{Jump modes and edge dissipation}\label{sec:jumps}
+\section{Dissipation: jump modes}\label{sec:jumps}
 The broken velocity space is much larger than the space of discrete gradients $\G\W_h$ and discrete
-curls: per hexagon and $N=1$, $\U_h$ has 36 unknowns, $\W_h$ only 12. The
-remaining velocity modes oscillate from cell to cell, are invisible to $h$ (they have no discrete
-divergence) and to $\omega$ (no discrete curl), and interact with the resolved flow only through the
-nonlinear terms $K$ and $q\,\rhat\times\bF$. In the energy-conserving scheme they grow at the grid
-scale: in the Galewsky test on fan triangles the maximum relative vorticity rose from
-$1.3\cdot10^{-4}$ to $7.3\cdot10^{-4}\,\mathrm{s}^{-1}$ between day 0.5 and day 1. In Dumbser's V1 the
-Rusanov flux of the DG convection damps exactly these jumps. In the vector-invariant form the
-analogue is a dissipation of the jumps of the mass flux across the cell edges,
+curls: per triangle and $N=1$, 6 velocity unknowns against 2 height unknowns. The remaining velocity
+modes oscillate from cell to cell, are invisible to $h$ (no discrete divergence) and to $\omega$ (no
+discrete curl), and interact with the resolved flow only through the nonlinear terms $K$ and
+$q\,\rhat\times\bF$. In the energy-conserving scheme they grow at the grid scale: in the Galewsky test
+on fan triangles the maximum relative vorticity rose from $1.3\cdot10^{-4}$ to
+$7.3\cdot10^{-4}\,\mathrm{s}^{-1}$ between day 0.5 and day 1. In Dumbser's V1 the Rusanov flux of the
+DG convection damps exactly these jumps. In the vector-invariant form the analogue is a dissipation of
+the jumps of the mass flux across the cell edges,
 \begin{equation}\label{eq:jump}
 \D\,\dot\bu\ \mathrel{-}=\ \sum_{e}\int_e\alpha\,\frac{s}{h}\,[\bF]\cdot[\phi]\,ds,\qquad
 s=\max(|\bu^-|,|\bu^+|),\qquad [\bF]=\bF^+-\bF^- ,
 \end{equation}
-with $\alpha=1$ (\code{upwind}). On the sphere the two traces of an edge are tangent vectors at the
-same point of the shared great-circle arc, so the jump is an ordinary Cartesian vector; the height $h$
-is continuous and single valued on the edge.
+with $\alpha=1$ (\code{upwind}). The two traces of an edge are tangent vectors at the same point, so the
+jump is an ordinary Cartesian vector; the height is continuous and single valued on the edge.
 \begin{proposition}
 With \eqref{eq:jump} the scheme conserves mass and satisfies
 $\dot E_h=-\sum_e\int_e\alpha\,\tfrac{s}{h}\,|[\bF]|^2\,ds\le0$.
@@ -320,59 +343,503 @@ The continuity equation is unchanged. In the proof of Proposition~\ref{prop:cons
 $\bF^{\mathsf T}\D\dot\bu$ receives $-\sum_e\int_e\alpha\frac sh[\bF]\cdot[\bF]$, because the test
 function in \eqref{eq:jump} is the discrete flux itself.
 \end{proof}
-The dissipation acts on $[\bF]=O(h_x^{N+1})$ for smooth solutions and does not change the order of
-the scheme.
-
-The flux $\bF$, not the velocity, is penalized: a penalty on $[\bu]$ would give
+The dissipation acts on $[\bF]=O(\Delta x^{N+1})$ for smooth solutions and does not change the order of
+the scheme. The flux $\bF$, not the velocity, is penalized: a penalty on $[\bu]$ would give
 $-\int\alpha s[\bF]\cdot[\bu]$, which has no sign. The edge dissipation reaches only modes that jump
 across edges, not modes that oscillate inside a cell; the velocity space must therefore not be larger
-than necessary (Section~\ref{sec:kites}).
+than necessary (Appendix~\ref{sec:kites}).
 
-\begin{lemma}[Compatibility]
-$\C\G=0$ (the vorticity of a gradient vanishes) and $\G\mathbf 1=0$.
-\end{lemma}
-\begin{proof}
-$(\C\G Z)_p=\int(\rhat\times\nabla\psi_p)\cdot\nabla\tilde Z$ with $\tilde Z\in\W_h$; by
-Lemma~\ref{lem:metricfree} below this is
-$\sum_T\int_{\hat T}(Q\hat\nabla\hat\psi_p)\cdot\hat\nabla\hat Z\,d\xi$, which vanishes by the
-discrete Schwarz theorem (integration by parts on the reference cells; the continuous
-$\hat\psi_p,\hat Z$ make the edge terms cancel).
-\end{proof}
+\section{Results}
+\paragraph{Identities.} On icosahedral triangles, $N=0,1,2$, with a perturbed zonal flow:
+$\|\C\G\|_\infty\le2\cdot10^{-14}$, $\|\G\mathbf1\|_\infty\le7\cdot10^{-15}$, mass tendency $10^{-16}$,
+energy rate $10^{-12}$ relative to its terms for $\alpha=0$ and negative for $\alpha=1$, curl matrix equal
+to the reference integral of Lemma~\ref{lem:metricfree} to $2\cdot10^{-15}$ (\code{test/cgdg.jl}).
 
-\begin{lemma}[Metric-free curl and PV flux]\label{lem:metricfree}
-With the rotation $Q=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$,
+\paragraph{Williamson case 2} ($\alpha=0$):
+\input{cgdg_w2_tri_v1.tex}
+Order $N+1$ for $N\ge1$ in both variables; for $N=0$ order 2 in $h$ (piecewise linear) and 1 in $\bu$
+(piecewise constant). The energy changes only by the RK4 error ($10^{-15}$--$10^{-16}$).
+
+\paragraph{Galewsky jet} ($\alpha=1$):
+\IfFileExists{cgdg_gal_tri_v1.tex}{\input{cgdg_gal_tri_v1.tex}}{}
+The jet rolls up into the expected chain of vortices without grid-scale noise
+(Figure~\ref{fig:gal_v1}); the edge dissipation removes $1.7\cdot10^{-5}$ of the energy and $1\,\%$ of the
+potential enstrophy in six days.
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/cgdg_galewsky_tri_v1.png}
+\caption{V1, Galewsky jet, relative vorticity at day 6, icosahedral mesh of level 5, $N=1$, $\alpha=1$.}
+\label{fig:gal_v1}
+\end{figure}
+
+\section{Assessment}
+V1 is simple and robust: exact gradient, block-diagonal velocity mass matrix, order $N+1$, exact
+conservation of mass and energy, and a smooth Galewsky jet with the edge dissipation. Its weaknesses
+are the jump modes of the broken velocity (they need the dissipation) and the global mass matrix $\M$
+of the height.
+
+%======================================================================
+\chapter{Variant V1c: V1 in conservation form}\label{ch:v1c}
+
+\section{Spaces and unknowns}
+The spaces of V1: the height in $\W_h=P_{N+1}$ (continuous), the \emph{momentum} $\bm=h\bu$ in the
+covariant broken space $\U_h$ of degree $N$. The unknowns are the same as for V1 (6 + 2 per triangle for
+$N=1$); only their meaning changes. The velocity $\bv=\bm/h$ is not in $\U_h$; it is formed at the
+quadrature points and on the edges, where $h$ is continuous and single valued.
+
+\section{Semi-discretization}
+As in Dumbser's V1 for the weakly compressible Euler equations (his Section~3.3.1) the convective flux is
+$\bm\otimes\bv$, discretized by standard DG with a Rusanov flux. On the sphere the momentum is written in
+Cartesian components $m_i$, $\bm=\sum_im_i\mathbf e_i$. For a tangent test function $\phi\in\U_h$
 \[
-\int_T(\rhat\times\nabla\psi)\cdot\bu=\int_{\hat T}(Q\hat\nabla\hat\psi)\cdot\hat\bu\,d\xi,\qquad
-\int_T\phi\cdot(q\,\rhat\times\bF)=\int_{\hat T}q\,\hat\phi\cdot(Q\hat\bF)\,d\xi .
+\int_T\phi\cdot\nabla_s\cdot(\bm\otimes\bv)=\sum_i\int_T\phi_i\,\nabla_s\cdot(m_i\bv),
 \]
-\end{lemma}
+where $\nabla_s\cdot(\bm\otimes\bv)$ is the Cartesian surface divergence. Its normal part (the curvature
+term $-(\bm\cdot\bv)\rhat/a$ that turns it into the covariant divergence) drops out because $\phi$ is
+tangent, and $m_i\bv$ is a tangent field, so the surface divergence theorem has no curvature term either:
+$\int_T\phi_i\nabla_s\cdot(m_i\bv)=-\int_Tm_i\bv\cdot\nabla_s\phi_i+\oint_{\partial T}\phi_im_i\,\bv\cdot\bn$.
+With the edge conormal $\bn$ (tangent to the sphere, normal to the edge, out of the left cell):
+\begin{align}
+\D\,\dot\bm&=\sum_i\int m_i\,\bv\cdot\nabla_s\phi_i-\sum_e\int_e[\phi]\cdot\hat\bF\,ds
+-\int\phi\cdot\bigl(f\rhat\times\bm+gh\nabla h\bigr),\label{eq:v1cmom}\\
+\M\,\dot h&=\textstyle\int\nabla\psi_p\cdot\bm=\G^{\mathsf T}\D\bm,\label{eq:v1ccont}\\
+\hat\bF&=\tfrac12\bigl((\bv^-\cdot\bn)\bm^-+(\bv^+\cdot\bn)\bm^+\bigr)-\tfrac12\alpha\,s\,(\bm^+-\bm^-),
+\qquad s=2\max(|\bv^-|,|\bv^+|),\label{eq:rusanov}
+\end{align}
+with $[\phi]=\phi^+-\phi^-$, i.e.\ $-\int_e\phi^-\cdot\hat\bF$ for the left and $+\int_e\phi^+\cdot\hat\bF$
+for the right cell. $\nabla_s\phi_i$ is the surface gradient of the Cartesian component $i$ of the
+covariant basis function $\phi=JG^{-1}\mathbf e_c\hat\phi$; it needs the derivative of the covariant map
+$JG^{-1}$, which is not polynomial and is computed by central differences of the cell map at the setup
+(nine sparse point matrices, one per component $i$ and direction). The pressure term uses the exact
+gradient $\nabla h=\G h\in\U_h$; with a continuous $h$ there is no pressure flux on the edges.
+\eqref{eq:v1ccont} is the continuity equation of V1 with $\bm$ in place of $\bF$, without projection.
+
+\section{Conservation}
+Mass is conserved exactly (test \eqref{eq:v1ccont} with 1). The energy $\int|\bm|^2/(2h)+\tfrac g2h^2$ is
+not: $\bv=\bm/h\notin\U_h$ cannot be used as a test function, so neither the convective nor the pressure
+term cancels with the continuity equation. This is Dumbser's observation for his V1: the conservation
+form with the mass flux of the DG velocity conserves the momentum, not the kinetic energy. On the sphere
+there is no conserved Cartesian momentum (the curvature term is a force); the conserved quantity of the
+continuous equations is the axial angular momentum, which the scheme does not conserve exactly either.
+
+\section{Dissipation}
+The Rusanov term in \eqref{eq:rusanov} is the dissipation of V1c, with the factor $\alpha$ (\code{rusanov},
+$\alpha=1$ is Dumbser's flux). It is the momentum-form analogue of the edge dissipation \eqref{eq:jump} of
+V1: $\tfrac12s[\bm]=\max|\bv|\,[h\bu]$, the same jump of the mass flux with the same speed. Without it
+($\alpha=0$) the scheme has neither an energy bound nor a damping of the jump modes.
+
+\section{Results}
+\paragraph{Williamson case 2} with the Rusanov flux ($\alpha=1$):
+\input{cgdg_w2_tri_v1c.tex}
+and without dissipation ($\alpha=0$):
+\input{cgdg_w2_tri_v1c0.tex}
+For $N=1$ V1c converges with order two in both variables, with errors smaller than those of V1 (height
+by 1.5, velocity by 2.3 at $r=4$, against the energy-conserving V1; the Rusanov flux damps the
+dispersive errors of the jump modes). For $N=0$ both variables converge only with order one: the
+Rusanov flux is a first-order dissipation for piecewise constant momenta, and the height loses the second
+order it has in V1. The energy decreases by $1.4\cdot10^{-7}$ ($N=1$, $r=4$) in one day.
+
+\paragraph{Galewsky jet} ($\alpha=1$):
+\IfFileExists{cgdg_gal_tri_v1c.tex}{\input{cgdg_gal_tri_v1c.tex}}{\emph{(running)}}
+\IfFileExists{cgdg_v1c_galewsky_text.tex}{\input{cgdg_v1c_galewsky_text.tex}}{}
+\IfFileExists{figures/cgdg_galewsky_tri_v1c.png}{%
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/cgdg_galewsky_tri_v1c.png}
+\caption{V1c, Galewsky jet, relative vorticity at day 6, icosahedral mesh of level 5, $N=1$, Rusanov flux.}
+\label{fig:gal_v1c}
+\end{figure}}{}
+
+\section{Assessment}
+\IfFileExists{cgdg_v1c_assessment.tex}{\input{cgdg_v1c_assessment.tex}}{%
+V1c keeps the spaces, the exact gradient and the cost of V1 and replaces the vector-invariant momentum
+equation by Dumbser's DG convection. It gives up the exact energy conservation, but converges with the
+same order and, for $N\ge1$, with smaller errors.}
+
+%======================================================================
+\chapter{Variant V2: continuous state velocity}\label{ch:v2}
+
+\section{Spaces and unknowns}
+In V2 of Dumbser (2026) the pressure and a \emph{state velocity} $\tilde\bv_h$ both lie in the continuous
+space $\W_h^{N+1}$, and a \emph{flux velocity} $\bv_h$ lies in the DG space $\U_h^N$. The state velocity
+carries the momentum and the kinetic energy and is convected with the skew-symmetric form of Temam;
+the flux velocity carries the mass fluxes and is the only one on which the discrete divergence condition
+is imposed. The two are coupled in the semi-implicit pressure stage.
+
+With explicit time stepping the flux velocity is no longer an independent variable: the mass flux is the
+projection of the continuous flux onto the broken space, $\bF=\Pi_D(h\tilde\bu)$, and since
+$\nabla\psi_p\in\U_h$ (Lemma~\ref{lem:exact}) the projection drops out of the continuity equation. The
+covariant broken space of V1 remains the space of the gradients and of the mass flux. The state velocity
+is a continuous vector field with a tangent vector at every node $\bx_p$ of $\W_h$,
+\[
+\tilde\bu=\sum_p\psi_p\,(a_p\mathbf t_{1p}+b_p\mathbf t_{2p}),
+\]
+with an orthonormal tangent basis $\mathbf t_{1p},\mathbf t_{2p}$ at the node (built from the coordinate
+axis least aligned with $\bx_p$, so without a pole singularity), two unknowns per node: 4 + 2 per triangle
+for $N=1$ (Figure~\ref{fig:dofs_variants}). Between the nodes $\tilde\bu$ has a small normal component of
+the order of the interpolation error; it does not affect the conservation proof, which uses only pointwise
+identities of Cartesian vectors. Call this space $\W_{h,t}$.
+
+\section{Semi-discretization}
+Multiply the momentum equation \eqref{eq:sw} by $h$, use $hq=\omega$ and test with $\bw\in\W_{h,t}$;
+with $\Phi=K+gh$:
+\begin{align}
+\M\,\omega&=\textstyle\int\psi_pf-\int(\rhat\times\nabla\psi_p)\cdot\tilde\bu, \qquad
+\M\,K=\textstyle\int\psi_p\,\tfrac12|\tilde\bu|^2, \label{eq:v2aux}\\
+\textstyle\int h\,\bw\cdot\partial_t\tilde\bu&=-\textstyle\int\omega\,\bw\cdot(\rhat\times h\tilde\bu)
+-\int h\,\bw\cdot\nabla\Phi\qquad\text{for all }\bw\in\W_{h,t}, \label{eq:v2mom}\\
+\M\,\dot h&=\textstyle\int\nabla\psi_p\cdot h\tilde\bu=\G^{\mathsf T}\D\bF,\qquad \bF=\Pi_D(h\tilde\bu).
+\label{eq:v2cont}
+\end{align}
+$\nabla\Phi=\G\Phi\in\U_h$ is exact and evaluated in the broken space; the PV flux needs no division by
+$h$. The matrix of \eqref{eq:v2mom} is the $h$-weighted mass matrix of $\W_{h,t}$, which changes with $h$.
+It is inverted by conjugate gradients, preconditioned with the factorized mass matrix $\M$ of $\W_h$
+applied to the Cartesian components of the nodal vectors, scaled by $h_p^{-1/2}$ on both sides and
+projected back onto the tangent bases; about 5 iterations reach $10^{-12}$.
+
+\paragraph{Gravity waves and time step.} Linearized about a resting state of depth $H$, V2 is the
+equal-order continuous Galerkin scheme for the wave equation: the operator is
+$gH\,\M^{-1}B^{\mathsf T}\M_t^{-1}B$ with $B_{(p,k),q}=\int\psi_p\mathbf t_{kp}\cdot\nabla\psi_q$, the
+gradient tested with continuous functions, i.e.\ projected onto $\W_{h,t}$. This projection damps the
+high wavenumbers: $k_{\max}\Delta x$ is about half that of V1, and the explicit time step about twice as
+large. The other side of the same property is that height modes whose gradient is almost orthogonal to
+all continuous velocities have almost no restoring force (the equal-order problem).
+
+\section{Conservation}
+\begin{proposition}[Conservation, V2]
+For every quadrature rule used in all of \eqref{eq:v2aux}--\eqref{eq:v2cont} and in
+$E_h=Q(\tfrac12h|\tilde\bu|^2+\tfrac g2h^2)$, the semi-discretization conserves mass and $E_h$.
+\end{proposition}
 \begin{proof}
-Write $J=E\hat J$ with an orthonormal tangent frame $E$; then $\rhat\times Ec=EQc$ and
-$\bu=E\hat J^{-\mathsf T}\hat\bu$. Hence
-$(\rhat\times\nabla\psi)\cdot\bu=\hat\nabla\hat\psi^{\mathsf T}\hat J^{-1}Q^{\mathsf T}\hat J^{-\mathsf T}\hat\bu$,
-and for every $2\times2$ matrix $A$, $AQA^{\mathsf T}=\det(A)\,Q$, so
-$\hat J^{-1}Q^{\mathsf T}\hat J^{-\mathsf T}=Q^{\mathsf T}/\det\hat J$; the factor cancels with
-$\det J=\det\hat J$. The second identity follows in the same way.
+Mass as for V1. Energy:
+$\dot E_h=Q(h\tilde\bu\cdot\partial_t\tilde\bu)+Q\bigl((\tfrac12|\tilde\bu|^2+gh)\dot h\bigr)$. The test
+function $\bw=\tilde\bu$ in \eqref{eq:v2mom} gives
+$Q(h\tilde\bu\cdot\partial_t\tilde\bu)=-Q(h\tilde\bu\cdot\nabla\Phi)$, because
+$\tilde\bu\cdot(\rhat\times h\tilde\bu)=0$ pointwise. Since $\dot h\in\W_h$, \eqref{eq:v2aux} gives
+$Q(\tfrac12|\tilde\bu|^2\dot h)=K^{\mathsf T}\M\dot h$, so the second term is $\Phi^{\mathsf T}\M\dot h
+=Q(\nabla\Phi\cdot h\tilde\bu)$ by \eqref{eq:v2cont}. The two terms cancel.
 \end{proof}
-The vorticity matrix $\C$ is therefore topological (it does not depend on the shape of the cells),
-and the PV flux needs only $q$ at the quadrature points. The metric enters only the mass matrices
-$\D$, $\M$ and the products $h\bu$ and $|\bu|^2$. The identity was verified numerically to round-off.
+
+\section{Dissipation}
+No edge terms appear: the state velocity is continuous, so the jump modes of V1 do not exist. For the
+enstrophy cascade the anticipated potential vorticity (APVM) is available,
+$\omega^*=h(q-\tau\,\tilde\bu\cdot\nabla q)$ with $q=\Pi_W(\omega/h)$ in the PV term of \eqref{eq:v2mom}; it
+keeps the exact energy conservation (the PV term does no work for any vorticity). The Galewsky runs use
+$\tau=\Delta t/2$.
+
+\section{Results}
+\paragraph{Williamson case 2} (no APVM):
+\IfFileExists{cgdg_w2_tri_v2.tex}{\input{cgdg_w2_tri_v2.tex}}{}
+\IfFileExists{cgdg_v2_w2_text.tex}{\input{cgdg_v2_w2_text.tex}}{}
+
+\paragraph{Galewsky jet} (APVM, $\tau=\Delta t/2$):
+\IfFileExists{cgdg_gal_tri_v2.tex}{\input{cgdg_gal_tri_v2.tex}}{\emph{(running)}}
+\IfFileExists{cgdg_v2_galewsky_text.tex}{\input{cgdg_v2_galewsky_text.tex}}{}
+\IfFileExists{figures/cgdg_galewsky_tri_v2.png}{%
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/cgdg_galewsky_tri_v2.png}
+\caption{V2, Galewsky jet, relative vorticity at day 6, icosahedral mesh of level 5, $N=1$, APVM
+$\tau=\Delta t/2$.}
+\label{fig:gal_v2}
+\end{figure}}{}
+On the fan triangles of the cubed sphere the same noise appeared with and without APVM and with
+$\tau=\Delta t$ (Appendix~\ref{sec:v2fan}); it lies in the height and divergence modes of the
+equal-order pair, which APVM does not reach.
+
+\section{Assessment}
+V2 conserves mass and energy without any edge terms and allows about twice the time step of V1, at the
+price of a global, $h$-dependent mass matrix per stage. Its equal-order velocity--height pair makes the
+Galewsky jet noisy at the cell scale, which APVM does not cure. In this explicit, vector-invariant form V2
+is not pursued further.
 
 %======================================================================
-\section{Mass matrices}\label{sec:mass}
-\begin{description}
-\item[Velocity $\D$] $\D|_T=\bigl(\int_{\hat T}\hat\phi_i\hat\phi_j\,(G^{-1})_{c_ic_j}\det J\,d\xi\bigr)$:
-block diagonal, one dense block of size $(N+1)(N+2)$ (2, 6, 12 for $N=0,1,2$) per triangle, the two
-covariant components coupled by the inverse metric $G^{-1}$; inverted triangle by triangle once.
-\item[Height $\M$] the global mass matrix of $\W_h$, sparse, symmetric positive definite; it does not
-change in time and is factorized once (sparse Cholesky); every time step needs three solves with it per
-stage ($\omega$, $K$, $\dot h$).
-\end{description}
-On triangles there is no positive nodal quadrature rule that would make $\M$ diagonal for $N\ge1$. On
-quadrilaterals Gauss--Lobatto collocation does give a diagonal $\M$ (Section~\ref{sec:kites}), which was
-the main reason to try sub-kites.
+\chapter{Variant V3: velocity on the dual cells, continuous height}\label{ch:v3}
+
+\section{Spaces and unknowns}\label{sec:v34}
+For every edge $\Gamma_j$ of a triangle mesh with endpoints $A,B$ and neighbouring triangles $T_\ell,T_r$,
+the dual cell $R_j=T_{\ell,j}\cup T_{r,j}$ consists of the two sub-triangles $T_{i,j}=(A,B,c_i)$ with the
+barycentres $c_i$ (the image of the reference centroid). In V3 and V4 the velocity lies in
+\[
+\mathcal V_h=\bigl\{\bv:\ \bv|_{R_j}\ \text{continuous},\ \bv|_{T_{i,j}}\in P_N^2\bigr\},
+\]
+$(N+1)^2$ nodes per dual cell ($1$ for $N=0$): continuous across $\Gamma_j$ inside $R_j$, discontinuous
+across the dual faces, the segments from the barycentres to the vertices, which lie inside the triangles.
+In V3 the height is continuous, $\W_h=P_{N+1}$, as in V1.
+
+On the sphere the sub-triangles are taken in the reference coordinates of their triangle, i.e.\ they are
+the images of affine sub-triangles of $\hat T$ under the cell map $\Phi_T$; the two halves of $R_j$ then
+share $\Gamma_j$ point by point. Covariant components cannot be used, because the two halves belong to
+different cell maps. Instead the velocity has two components in a fixed orthonormal tangent basis
+$\mathbf e_{1j},\mathbf e_{2j}$ at the midpoint of $\Gamma_j$, projected onto the tangent plane at every
+point, $\bv=(I-\rhat\rhat^{\mathsf T})\sum_\gamma\hat\phi_\gamma(a_\gamma\mathbf e_{1j}+b_\gamma\mathbf e_{2j})$;
+this is continuous across $\Gamma_j$ and tangent. The velocity mass matrix $\hat\D$ is block diagonal, one
+block of size $2(N+1)^2$ per dual cell. Per triangle and $N=1$: 12 velocity and 2 height unknowns
+(Figure~\ref{fig:dofs_variants}). The vorticity, the PV and the kinetic energy are continuous of order
+$N+1$.
+
+\section{Semi-discretization}
+With the height space $\mathcal H_h$ (basis $\varphi_c$, mass matrix $\M_H$; for V3 $\mathcal H_h=\W_h$) and
+the divergence matrix
+\[
+\mathbb B_{p\gamma}=\textstyle\int\nabla\psi_p\cdot\hat\phi_\gamma ,
+\]
+and with $\M_W\omega=\int\psi f-\C\bv$, $q=\omega/h$ pointwise,
+\begin{equation}\label{eq:v34}
+\hat\D\bF=\textstyle\int\hat\phi\cdot h\bu,\qquad \M_HK=\int\varphi\,\tfrac12|\bu|^2,\qquad
+\hat\D\dot\bu=-\textstyle\int\hat\phi\cdot(q\,\rhat\times\bF)-\mathbb B^{\mathsf T}(K+gh),\qquad
+\M_H\dot h=\mathbb B\bF .
+\end{equation}
+$-\hat\D^{-1}\mathbb B^{\mathsf T}$ is the gradient, here the projection $\Pi_V\nabla$ of the gradient of
+the continuous height: no longer exact, because the normal component of $\nabla\psi$ jumps across
+$\Gamma_j$ while $\mathcal V_h$ is continuous there.
+
+\section{Conservation}
+The proof of Proposition~\ref{prop:conservation} carries over word for word with $\hat\D$, $\M_H$ and
+$\mathbb B$ in place of $\D$, $\M$ and $\G^{\mathsf T}\D$, since $\dot\bu\in\mathcal V_h$ and
+$\dot h,K+gh\in\mathcal H_h$: mass and energy are conserved exactly.
+
+\section{Dissipation}
+The jump dissipation \eqref{eq:jump} is applied on the dual faces, where the velocity of $\mathcal V_h$
+jumps and the height is single valued; the energy is then non-increasing as for V1.
+
+\section{Results}
+\paragraph{Williamson case 2} ($\alpha=0$):
+\input{cgdg_w2_tri_v3.tex}
+V3 converges like V1, with the same orders and errors within $20$--$25\,\%$ for $N=1$; for $N=0$ its
+errors are 3 (height) to 6 (velocity) times smaller than those of V1. Its time step is 1.4 times larger
+($k_{\max}\Delta x=5.5$ against $7.5$ for $N=1$), but it has twice as many velocity unknowns; a step costs
+about twice (N=1) to five times ($N=2$) a V1 step.
+
+\paragraph{Galewsky jet} ($\alpha=1$ on the dual faces):
+\input{cgdg_gal_tri_v3.tex}
+The jet rolls up into the vortex chain (Figure~\ref{fig:gal_v3}). V3 dissipates less enstrophy than V1
+and keeps sharper vorticity extrema, but shows a weak cell-scale pattern along the filaments. Its larger
+time step does not compensate the cost per step: V3 needs about 1.4 times the wall time of V1.
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/cgdg_galewsky_tri_v3.png}
+\caption{V3, Galewsky jet, relative vorticity at day 6, icosahedral mesh of level 5, $N=1$, $\alpha=1$.}
+\label{fig:gal_v3}
+\end{figure}
+
+\section{Assessment}
+V3 is as accurate as V1, better for $N=0$, and allows a 1.4 times larger time step, at twice the number
+of velocity unknowns and a projected instead of an exact gradient. In the Galewsky jet it keeps more
+enstrophy than V1 but shows a weak cell-scale pattern and costs more wall time.
 
 %======================================================================
+\chapter{Variant V4: velocity on the dual cells, DG height}\label{ch:v4}
+
+\section{Spaces and unknowns}
+The velocity space $\mathcal V_h$ of V3 (Chapter~\ref{ch:v3}); the height is discontinuous, $P_N$ on every
+triangle (Dumbser's V4). Per triangle and $N=1$: 12 velocity and 3 height unknowns
+(Figure~\ref{fig:dofs_variants}). The vorticity is taken in $\W_h$ as before, the kinetic energy in the
+height space.
+
+\section{Semi-discretization}
+\eqref{eq:v34} with the DG height space and
+\[
+\mathbb B_{c\gamma}=\textstyle\int_T\nabla\varphi_c\cdot\hat\phi_\gamma-\oint_{\partial T}\varphi_c\,\hat\phi_\gamma\cdot\bn_T ,
+\]
+the edge integral being well defined because $\hat\phi_\gamma$ is continuous across the edges
+(Dumbser's (37)). $-\hat\D^{-1}\mathbb B^{\mathsf T}$ is the projection of the distributional gradient of
+the DG height, including its jumps across the edges (Dumbser's (38)).
+
+\section{Conservation}
+As for V3: mass and energy are conserved exactly without dissipation.
+
+\section{Dissipation}
+The jump dissipation on the dual faces, as for V3; the height is single valued there, because the dual
+faces lie inside the triangles.
+
+\section{Consistency with rotation}
+For $N=0$ the height is constant per triangle and its gradient on $R_j$ is the jump across $\Gamma_j$
+times the normal $\bn_j$: the gradient has no tangential component. The full velocity vector of the
+dual cell, however, feels the Coriolis force of its normal component, $f\rhat\times u_n\bn_j$, which is
+tangential and cannot be balanced. Geostrophic balance is impossible; Williamson case~2 shows an $O(1)$
+velocity error that does not decrease with the mesh (inertial oscillations). Dumbser's V4 for $N=0$ is the
+staggering of classical semi-implicit schemes, which carry only the normal velocity; with the full vector and
+without rotation (as in his tests) the problem does not arise. For $N\ge1$ the gradients inside the
+triangles provide the tangential part, but the jumps $[h]=O(\Delta x^{N+1})$ of the DG height, spread over a
+dual cell of area $O(\Delta x^2)$, make the discrete gradient only $O(\Delta x^N)$ accurate: measured
+$\|\hat\D^{-1}\mathbb B^{\mathsf T}h-\nabla h\|/\|\nabla h\|=3.3,1.7\cdot10^{-2}$ ($N=1$, $r=3,4$) and
+$2.9,0.72\cdot10^{-3}$ ($N=2$), against $2.1,0.53\cdot10^{-3}$ and $5.8,0.72\cdot10^{-5}$ for V3. The
+imbalance excites oscillations of the large velocity space that the energy-conserving scheme does not damp.
+
+\section{Results}
+\paragraph{Williamson case 2} ($\alpha=0$):
+\input{cgdg_w2_tri_v4.tex}
+V4 does not converge without dissipation: for $N=0$ by the missing balance, for $N=1$ and $N=2$ because
+the imbalance excites undamped oscillations (velocity errors of $40$--$50\,\%$ for $N=1$ and a few percent
+for $N=2$). With the dual-face dissipation ($\alpha=1$) the error of V4, $N=1$, after one day is
+$8.1\cdot10^{-2}$ ($r=2$) and $2.9\cdot10^{-2}$ ($r=3$), bounded but far above V1 and V3. V4 also has the
+smallest time step ($k_{\max}\Delta x=10.05$ for $N=1$).
+
+\paragraph{Galewsky jet} ($\alpha=1$ on the dual faces):
+\input{cgdg_gal_tri_v4.tex}
+Grid-scale noise fills the whole jet region and the far field, the vortex chain is unnaturally regular
+(the wave pattern of the icosahedral mesh is imprinted on the instability), and V4 loses ten times more
+energy and three to four times more enstrophy than V1 and V3 (Figure~\ref{fig:gal_v4}).
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/cgdg_galewsky_tri_v4.png}
+\caption{V4, Galewsky jet, relative vorticity at day 6, icosahedral mesh of level 5, $N=1$, $\alpha=1$.}
+\label{fig:gal_v4}
+\end{figure}
+
+\section{Assessment}
+With the DG height V4 loses one order in the gradient and cannot represent geostrophic balance for
+$N=0$. In the rotating, vector-invariant setting it is the weakest variant: no convergence in Williamson
+case~2, the smallest time step, and a noisy, mesh-imprinted Galewsky jet.
+
+%======================================================================
+\chapter{Comparison on triangles}\label{ch:comparison}
+\begin{center}
+\small
+\begin{tabular}{lccccc}
+\toprule
+ & V1 & V1c & V2 & V3 & V4\\
+\midrule
+form & VI & cons. & VI & VI & VI\\
+height & $P_{N+1}$ CG & $P_{N+1}$ CG & $P_{N+1}$ CG & $P_{N+1}$ CG & $P_N$ DG on $T$\\
+velocity & $P_N^2$ DG, cov. & $h\bu$ as V1 & $P_{N+1}$ CG & $P_N$ on $R_j$ & as V3\\
+gradient & exact & exact & exact in $\U_h$ & $\Pi_V\nabla$ & $\Pi_V$ distrib.\\
+unknowns/triangle ($\bu$+$h$) & 6 + 2 & 6 + 2 & 4 + 2 & 12 + 2 & 12 + 3\\
+$\D$ & block 6 & block 6 & global (PCG) & block 8 & block 8\\
+conserved & $\int h$, $E$ & $\int h$ & $\int h$, $E$ & $\int h$, $E$ & $\int h$, $E$\\
+dissipation & edge jumps & Rusanov & APVM & dual faces & dual faces\\
+$k_{\max}\Delta x$ & 7.54 & 7.54 & 3.85 & 5.50 & 10.05\\
+W2 order $N=0$ & 1 ($\bu$), 2 ($h$) & 1 & irregular & 1 ($\bu$), 2 ($h$) & none\\
+W2 order $N\ge1$ & $N+1$ & $N+1$ & $N+1$ & $N+1$ & none\\
+\bottomrule
+\end{tabular}
+\end{center}
+VI: vector-invariant, cons.: conservation form. Unknowns, block sizes and $k_{\max}\Delta x$ for $N=1$, the
+latter on the icosahedral mesh of level 4.
+
+\paragraph{Williamson case 2,} $N=1$, all variants (V1c with the Rusanov flux, the others without
+dissipation):
+\input{cgdg_w2_tri_cmp.tex}
+
+\paragraph{Galewsky jet,} level 5, $N=1$, each variant with its dissipation:
+\input{cgdg_gal_tri_cmp.tex}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/cgdg_galewsky_tri.png}
+\caption{Galewsky jet, relative vorticity at day 6 on the icosahedral mesh of level 5, $N=1$, all
+variants with their dissipation.}
+\label{fig:galewsky_tri}
+\end{figure}
+
+\paragraph{Assessment.}
+\IfFileExists{cgdg_comparison_assessment.tex}{\input{cgdg_comparison_assessment.tex}}{%
+V1 is the simplest and most robust variant: exact gradient, block-diagonal mass matrices, order $N+1$,
+smooth Galewsky with the edge dissipation. V1c has the same spaces and cost, smaller Williamson errors
+for $N\ge1$, but no energy conservation. V2 allows twice the time step and needs no edge terms, but its
+equal-order pair produces cell-scale noise. V3 is as accurate as V1 with a 1.4 times larger time step,
+at twice the velocity unknowns and more wall time. V4 is the weakest.}
+
+%======================================================================
+\chapter{Implementation in \code{dmplex}}
+\code{src/ShallowWater/CGDGShallowWater.jl} (V1):
+\begin{itemize}
+\item \code{CovariantVelocity(dm, N)}: the covariant broken velocity, $P_N$ nodal basis for both
+components, dofs numbered triangle by triangle; \code{create\_fan\_mesh(primal)} for polygons.
+\item \code{CGDGShallowWater(dm, N; gravity, coriolis, degree=3N+3, upwind=1)} on a triangle mesh:
+$\W_h$ = \code{Lagrange(N+1)}; sparse point matrices ($I_W$, $I_U$), the weights $w\det J$, $\G$, $\C$,
+$\D$, $\M$ and their solvers (block inverses, Cholesky); the left and right traces of $\U_h$ and the
+values of $\W_h$ at $N+2$ Gauss points of every edge (\code{edge\_traces}).
+\item \code{tendency!}, \code{initial\_state}, \code{total\_mass}, \code{total\_energy},
+\code{potential\_enstrophy}, \code{absolute\_vorticity}, \code{relative\_vorticity}, \code{center\_values},
+\code{max\_wavenumber} ($\sqrt{\lambda_{\max}(\M^{-1}\G^{\mathsf T}\D\G)}$).
+\end{itemize}
+\code{src/ShallowWater/CGDGConservativeShallowWater.jl} (V1c):
+\begin{itemize}
+\item \code{CGDGConservativeShallowWater(dm, N; gravity, coriolis, degree=3N+3, rusanov=1)} builds a V1
+model (\code{upwind=0}) for the spaces, and the nine point matrices of $\nabla_s\phi_i$ (derivative of
+$JG^{-1}$ by central differences) and the edge conormals (\code{edge\_normals}); state $[\bm;h]$.
+\item \code{tendency!} (\eqref{eq:v1cmom}--\eqref{eq:rusanov}), \code{initial\_state} ($\bm=\Pi_D(h\bu)$),
+\code{total\_energy}; vorticity and enstrophy through \code{velocity\_state} $=[\Pi_D(\bm/h);h]$ and V1.
+\end{itemize}
+\code{src/ShallowWater/CGDGV2ShallowWater.jl} (V2):
+\begin{itemize}
+\item \code{CGDGV2ShallowWater(dm, N; gravity, coriolis, degree=3N+3, tol=1e-13, apvm=0)} builds a V1
+model for the spaces and $\G$, the node coordinates of $\W_h$ and the tangent bases; state $[a;b;h]$
+(\code{state\_dofs}, \code{height\_dofs}); \code{solve\_state\_mass}: the preconditioned CG.
+\end{itemize}
+\code{src/ShallowWater/DualCGDGShallowWater.jl} (V3, V4):
+\begin{itemize}
+\item \code{DualCGDGShallowWater(dm, N; variant=:v3 | :v4, gravity, coriolis, degree=3N+3, upwind=1)}: the
+halves of the dual cells in the reference coordinates of their triangles, the tangent bases of the edges,
+the point matrices, $\mathbb B$ (for V4 with the edge integrals, \code{dual\_edge\_flux}), $\C$, $\hat\D$,
+$\M_W$, $\M_H$, and the traces on the dual faces (\code{dual\_face\_traces}).
+\end{itemize}
+\code{examples/cgdg\_galewsky.jl [mesh] [res] [N] [days] [cfl] [upwind] [variant] [apvm]} runs the
+Galewsky jet with \code{variant} = \code{v1}, \code{v1c}, \code{v2}, \code{v3}, \code{v4};
+\code{test/cgdg.jl} checks the identities, conservation and block structures of all variants. The code is
+serial and on the CPU; the sparse point matrices are simple but memory heavy.
+
+%======================================================================
+\chapter{Outlook}\label{ch:outlook}
+\label{sec:outlook}
+\begin{enumerate}
+\item \emph{Semi-implicit height stage} (Dumbser's pressure stage), for V1 and V1c: with
+$\bu^{n+1}=\bu^*-\Delta t\,g\G h^{n+1}$ and the flux $\Pi_D(h^n\bu^{n+1})$, the continuity equation
+gives
+\[
+\bigl(\M+\Delta t^2g\,\Kst_{h^n}\bigr)h^{n+1}=\M h^n-\Delta t\,\G^{\mathsf T}\D\,\Pi_D(h^n\bu^*),\qquad
+(\Kst_{h^n})_{pq}=\int h^n\nabla\psi_p\cdot\nabla\psi_q ,
+\]
+symmetric positive definite, exactly mass conserving, and energy stable for every $\Delta t$. It removes
+the gravity-wave limit of the time step.
+\item \emph{Polygonal meshes}: fan triangles (Appendix~\ref{app:polygons}); for V3/V4 the fan triangles of
+every primal edge form the dual cell $R_j$.
+\item \emph{Performance}: cell kernels (KernelAbstractions, GPU), MPI with the \code{Parallel} module.
+\end{enumerate}
+
+\appendix
+%======================================================================
+\chapter{Polygonal meshes}\label{app:polygons}
+This appendix collects the earlier work with V1 and V2 on polygonal meshes; it is not part of the current
+comparison on triangles.
+
+\section{Fan triangles}\label{sec:polygons}
+A polygonal cell with vertices $w_1,\dots,w_n$ (counter-clockwise) and centre $c$ (the Voronoi generator or
+the centroid, \code{cell\_centers}) is split into the $n$ triangles $(w_i,w_{i+1},c)$, one per primal
+edge (\code{create\_fan\_mesh}, label \code{fan\_parent\_cell}). On the fan mesh $\W_h$ is the ordinary
+continuous space (a macro element on every polygon, with the centre and the spokes as interior entities)
+and $\U_h$ the covariant broken space; Lemma~\ref{lem:exact} holds triangle by triangle. Two fan triangles
+that share a primal edge form exactly the edge-based dual cell $R_j$ of V3 and V4.
+
+The reference map of a fan triangle sends $(-1,-1)\mapsto w_i$, $(1,-1)\mapsto w_{i+1}$ and
+$(-1,1)\mapsto c$. The covariant component $\hat u_1$ is therefore taken along the primal edge, and
+$\hat u_2$ along the spoke from $w_i$ to the centre (Figure~\ref{fig:dofs_fan}). For $N=1$ a hexagon
+carries the continuous $P_2$ nodes at its vertices, at the midpoints of its edges, at the midpoints of the
+six spokes and at the centre, and $6\times6$ velocity unknowns. The interior unknowns of $\W_h$ could be
+eliminated per polygon (static condensation) in a semi-implicit version.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/cgdg_dofs_fan.png}
+\caption{Two neighbouring hexagons split into fan triangles (primal edges solid, spokes dashed) with the
+unknowns of V1 for $N=1$. Black: continuous $P_2$ nodes of $h$, $\omega$, $K$. Open circles: velocity
+nodes at the three vertices of every fan triangle (drawn towards the triangle centre), each with the
+covariant components $\hat u_1$ along the primal edge (red) and $\hat u_2$ along the spoke towards the
+centre (blue). Shaded: the two fan triangles at one primal edge, which form the edge-based dual cell
+$R_j$ of V3/V4.}
+\label{fig:dofs_fan}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/cgdg_fan_meshes.png}
+\caption{Fan meshes on the sphere. Black: primal edges; grey: spokes to the cell centres. Left: hexagonal
+mesh of level 2 (150 hexagons and 12 pentagons). Right: cubed sphere with $4\times4$ cells per face, every
+quadrilateral split into four triangles.}
+\label{fig:fan_meshes}
+\end{figure}
+
 \section{Why sub-triangles and not sub-kites}\label{sec:kites}
 A polygon can also be split into kites $(w_i,m_i,c,m_{i-1})$ with the edge points $m_i$
 (\code{create\_kite\_mesh}), one quadrilateral per vertex, and the cubed sphere could be used without
@@ -388,16 +855,12 @@ cells, where the edge dissipation does not reach them. Galewsky at $\approx180$~
 dissipation: kites, Gauss: $\max|\zeta|=6.8\cdot10^{-4}\,\mathrm{s}^{-1}$ at day 1 (fan triangles:
 $1.2\cdot10^{-4}$); kites, GLL: $4.5\cdot10^{-3}\,\mathrm{s}^{-1}$; cubed sphere, GLL: blow-up at day 2.
 \item[$\hat U=Q_{N,N+1}\times Q_{N+1,N}$] the broken Nédélec space, the smallest tensor space with
-$\partial_\xi\hat\psi$, $\partial_\eta\hat\psi$ for $\hat\psi\in Q_{N+1}$ ($2(N+1)(N+2)$ unknowns per cell;
-first component on Gauss nodes in $\xi$ and GLL nodes in $\eta$, the second the other way round). All
-Galewsky runs (kites with Gauss and GLL, cubed sphere with GLL) stay smooth for 6 days
-(Figure~\ref{fig:galewsky_quads}). But the rotation
-$Q$ of the PV flux maps $Q_{N,N+1}\times Q_{N+1,N}$ onto $Q_{N+1,N}\times Q_{N,N+1}$, i.e.\ out of the
-space, and its projection back loses one order: the tendency of the exact steady state of Williamson
-case~2 decreases only like $O(h)$ for $N=1$, on kites and on the cubed sphere alike (with $Q_{N+1}^2$:
-$O(h^2)$), and the Williamson errors stagnate. The projection of the velocity itself converges with
-full order, so this is not the loss of approximation of Nédélec spaces on non-parallelograms, but the
-finite-element form of the Coriolis problem of the C grid on quadrilaterals.
+$\partial_\xi\hat\psi$, $\partial_\eta\hat\psi$ for $\hat\psi\in Q_{N+1}$. All Galewsky runs stay smooth
+for 6 days (Figure~\ref{fig:galewsky_quads}). But the rotation $Q$ of the PV flux maps
+$Q_{N,N+1}\times Q_{N+1,N}$ onto $Q_{N+1,N}\times Q_{N,N+1}$, i.e.\ out of the space, and its projection
+back loses one order: the tendency of the exact steady state of Williamson case~2 decreases only like
+$O(h)$ for $N=1$, and the Williamson errors stagnate: the finite-element form of the Coriolis problem
+of the C grid on quadrilaterals.
 \end{description}
 \begin{figure}[ht]
 \centering
@@ -407,292 +870,20 @@ vorticity at day 6, $N=1$, $\approx180$~km, on kites (Gauss and GLL quadrature) 
 (GLL). The runs are smooth, but the Coriolis term is only first-order consistent.}
 \label{fig:galewsky_quads}
 \end{figure}
-
 On triangles $\hat U=P_N^2$ is at the same time the smallest space with the exact gradient and closed
-under the rotation, $Q P_N^2=P_N^2$. No velocity space on quadrilaterals has both properties. In
-addition, kites need twice as many unknowns as fan triangles with the same number of cells and a time
-step about half as large (Section~\ref{sec:results}). Only sub-triangles are used.
+under the rotation, $Q P_N^2=P_N^2$. No velocity space on quadrilaterals has both properties.
 
-%======================================================================
-\section{Variant V2: continuous state velocity}\label{sec:v2}
-\subsection{Dumbser's V2}
-In V2 of Dumbser (2026) the pressure and a \emph{state velocity} $\tilde\bv_h$ both lie in the continuous
-space $\W_h^{N+1}$, and a \emph{flux velocity} $\bv_h$ lies in the DG space $\U_h^N$. The state velocity
-carries the momentum and the kinetic energy and is convected with the skew-symmetric form of Temam;
-the flux velocity carries the mass fluxes and is the only one on which the discrete divergence condition
-is imposed. The two are coupled in the semi-implicit pressure stage: the flux velocity is
-$\Pi_D\tilde\bv^*-\Delta t\,\nabla^p\tilde p^{n+1}$, exactly in $\U_h^N$, and the state velocity receives
-only the projection $\Pi_M$ of the same correction.
-
-\subsection{Explicit vector-invariant V2 on the sphere}
-Here V2 is used with explicit time stepping and in vector-invariant form. Then the flux velocity is no
-longer an independent variable: the mass flux is the projection of the continuous flux onto the broken
-space, $\bF=\Pi_D(h\tilde\bu)$, and since $\nabla\psi_p\in\U_h$ (Lemma~\ref{lem:exact}) the projection
-drops out of the continuity equation. The covariant broken space of V1 remains the space of the
-gradients and of the mass flux; the state velocity is new.
-
-\paragraph{Tangent continuous velocity.} The state velocity is a continuous vector field with a
-tangent vector at every node $\bx_p$ of $\W_h$,
-\[
-\tilde\bu=\sum_p\psi_p\,(a_p\mathbf t_{1p}+b_p\mathbf t_{2p}),
-\]
-with an orthonormal tangent basis $\mathbf t_{1p},\mathbf t_{2p}$ at the node (built from the coordinate
-axis least aligned with $\bx_p$, so without a pole singularity), two unknowns per node. Between the nodes
-$\tilde\bu$ has a small normal component of the order of the interpolation error ($10^{-3}$ to $10^{-6}$
-on the test meshes); it does not affect the conservation proof, which uses only pointwise identities of
-Cartesian vectors. Call this space $\W_{h,t}$.
-
-\paragraph{Semi-discretization.} Multiply the momentum equation \eqref{eq:sw} by $h$, use
-$hq=\omega$ and test with $\bw\in\W_{h,t}$; with $\Phi=K+gh$:
-\begin{align}
-\M\,\omega&=\textstyle\int\psi_pf-\int(\rhat\times\nabla\psi_p)\cdot\tilde\bu, \qquad
-\M\,K=\textstyle\int\psi_p\,\tfrac12|\tilde\bu|^2, \label{eq:v2aux}\\
-\textstyle\int h\,\bw\cdot\partial_t\tilde\bu&=-\textstyle\int\omega\,\bw\cdot(\rhat\times h\tilde\bu)
--\int h\,\bw\cdot\nabla\Phi\qquad\text{for all }\bw\in\W_{h,t}, \label{eq:v2mom}\\
-\M\,\dot h&=\textstyle\int\nabla\psi_p\cdot h\tilde\bu=\G^{\mathsf T}\D\bF,\qquad \bF=\Pi_D(h\tilde\bu).
-\label{eq:v2cont}
-\end{align}
-$\nabla\Phi=\G\Phi\in\U_h$ is exact and evaluated in the broken space; the PV flux needs no division by
-$h$. The matrix of \eqref{eq:v2mom} is the $h$-weighted mass matrix of $\W_{h,t}$, which changes with $h$.
-It is inverted by conjugate gradients, preconditioned with the factorized mass matrix $\M$ of $\W_h$
-applied to the Cartesian components of the nodal vectors, scaled by $h_p^{-1/2}$ on both sides and
-projected back onto the tangent bases; 5 iterations reach $10^{-12}$ on the Galewsky mesh.
-
-\begin{proposition}[Conservation, V2]
-For every quadrature rule used in all of \eqref{eq:v2aux}--\eqref{eq:v2cont} and in
-$E_h=Q(\tfrac12h|\tilde\bu|^2+\tfrac g2h^2)$, the semi-discretization conserves mass and $E_h$.
-\end{proposition}
-\begin{proof}
-Mass as for V1. Energy:
-$\dot E_h=Q(h\tilde\bu\cdot\partial_t\tilde\bu)+Q\bigl((\tfrac12|\tilde\bu|^2+gh)\dot h\bigr)$. The test
-function $\bw=\tilde\bu$ in \eqref{eq:v2mom} gives
-$Q(h\tilde\bu\cdot\partial_t\tilde\bu)=-Q(h\tilde\bu\cdot\nabla\Phi)$, because
-$\tilde\bu\cdot(\rhat\times h\tilde\bu)=0$ pointwise. Since $\dot h\in\W_h$, \eqref{eq:v2aux} gives
-$Q(\tfrac12|\tilde\bu|^2\dot h)=K^{\mathsf T}\M\dot h$, so the second term is $\Phi^{\mathsf T}\M\dot h
-=Q(\nabla\Phi\cdot h\tilde\bu)$ by \eqref{eq:v2cont}. The two terms cancel.
-\end{proof}
-Unlike V1 no edge terms appear and no dissipation is needed: the state velocity is continuous, so
-the jump modes of Section~\ref{sec:jumps} do not exist. The price is a global solve with the
-$h$-weighted mass matrix in every stage instead of the block-diagonal $\D$.
-
-\paragraph{Gravity waves and time step.} Linearized about a resting state of depth $H$, V2 is the
-equal-order continuous Galerkin scheme for the wave equation: the operator is
-$gH\,\M^{-1}B^{\mathsf T}\M_t^{-1}B$ with $B_{(p,k),q}=\int\psi_p\mathbf t_{kp}\cdot\nabla\psi_q$, the
-gradient tested with continuous functions, i.e.\ projected onto $\W_{h,t}$. This projection damps the
-high wavenumbers: $k_{\max}\Delta x$ is about half that of V1, whose operator is the full stiffness matrix
-$\M^{-1}\G^{\mathsf T}\D\G$, and the explicit time step about twice as large (table below). The other
-side of the same property is that height modes whose gradient is almost orthogonal to all continuous
-velocities have almost no restoring force. For $N=0$ (linear height and linear velocity) this is the known
-weakness of P1--P1: the Williamson velocity error converges only irregularly. For $N\ge1$ the scheme
-converges with order $N+1$ in both variables.
-
-\subsection{Results}
-Williamson case~2, one day, RK4 at a quarter of the stability limit, fan triangles of the hexagonal
-mesh of level $r$, relative $L^2$ errors and observed orders (compare the V1 table in
-Section~\ref{sec:results}):
-\input{cgdg_w2_v2_table.tex}
-For $N=1$ and $N=2$ V2 converges with order $N+1$; at equal resolution its velocity error is three
-($N=1$) to two ($N=2$) times smaller than that of V1, its height error 2.3 times larger for $N=1$ and
-about equal for $N=2$. For $N=0$ the
-velocity error of V2 is ten times smaller than that of V1 (which converges only with order one there),
-but its rate is irregular. Mass and energy: rates of $10^{-16}$ relative in the unit test on icosahedral
-triangles and on both fan meshes for $N=0,1,2$; in the runs the energy changes only by the RK4 error
-($-5\cdot10^{-16}$ after one day for $N=1$, $r=4$).
-
-\IfFileExists{cgdg_galewsky_v2.tex}{\input{cgdg_galewsky_v2.tex}}{}
-
-%======================================================================
-\section{Variants V3 and V4: velocity on the barycentric dual cells}\label{sec:v34}
-\subsection{Spaces}
-For every edge $\Gamma_j$ of a triangle mesh with endpoints $A,B$ and neighbouring triangles $T_\ell,T_r$,
-the dual cell $R_j=T_{\ell,j}\cup T_{r,j}$ consists of the two sub-triangles $T_{i,j}=(A,B,c_i)$ with the
-barycentres $c_i$ (the image of the reference centroid). In V3 and V4 of Dumbser (2026) the velocity lies
-in
-\[
-\mathcal V_h=\bigl\{\bv:\ \bv|_{R_j}\ \text{continuous},\ \bv|_{T_{i,j}}\in P_N^2\bigr\},
-\]
-$(N+1)^2$ nodes per dual cell ($1$ for $N=0$): continuous across $\Gamma_j$ inside $R_j$, discontinuous
-across the dual faces, the segments from the barycentres to the vertices, which lie inside the triangles.
-The height is
-\begin{description}
-\item[V3] continuous, $\W_h=P_{N+1}$, as in V1;
-\item[V4] discontinuous, $P_N$ on every triangle.
-\end{description}
-On the sphere the sub-triangles are taken in the reference coordinates of their triangle, i.e.\ they are the
-images of affine sub-triangles of $\hat T$ under the cell map $\Phi_T$; the two halves of $R_j$ then share
-$\Gamma_j$ point by point. Covariant components cannot be used, because the two halves belong to different
-cell maps. Instead the velocity has two components in a fixed orthonormal tangent basis
-$\mathbf e_{1j},\mathbf e_{2j}$ at the midpoint of $\Gamma_j$, projected onto the tangent plane at every point,
-$\bv=(I-\rhat\rhat^{\mathsf T})\sum_\gamma\hat\phi_\gamma(a_\gamma\mathbf e_{1j}+b_\gamma\mathbf e_{2j})$; this is
-continuous across $\Gamma_j$ and tangent. The velocity mass matrix $\hat\D$ is block diagonal, one block of
-size $2(N+1)^2$ per dual cell. The vorticity, the PV and the kinetic energy of V3 are continuous of order
-$N+1$; in V4 the vorticity is also taken in $\W_h$, the kinetic energy in the height space.
-
-\subsection{Semi-discretization}
-Both variants are written with the height space $\mathcal H_h$ (basis $\varphi_c$, mass matrix $\M_H$) and a
-divergence matrix $\mathbb B$:
-\begin{align*}
-\text{V3:}\quad \mathbb B_{p\gamma}&=\textstyle\int\nabla\psi_p\cdot\hat\phi_\gamma=\hat{\mathbb K}^{\mathsf T},\\
-\text{V4:}\quad \mathbb B_{c\gamma}&=\textstyle\int_T\nabla\varphi_c\cdot\hat\phi_\gamma-\oint_{\partial T}\varphi_c\,\hat\phi_\gamma\cdot\mathbf n_T ,
-\end{align*}
-the edge integral of V4 being well defined because $\hat\phi_\gamma$ is continuous across the edges
-(Dumbser's (37)). Then, with $\M_W\omega=\int\psi f-\C\bu$, $q=\omega/h$ pointwise,
-\[
-\hat\D\bF=\textstyle\int\hat\phi\cdot h\bu,\qquad \M_HK=\int\varphi\,\tfrac12|\bu|^2,\qquad
-\hat\D\dot\bu=-\textstyle\int\hat\phi\cdot(q\,\rhat\times\bF)-\mathbb B^{\mathsf T}(K+gh),\qquad
-\M_H\dot h=\mathbb B\bF .
-\]
-$-\hat\D^{-1}\mathbb B^{\mathsf T}$ is the gradient: in V3 the projection $\Pi_V\nabla$ of the gradient of
-the continuous height (no longer exact: the normal component of $\nabla\psi$ jumps across $\Gamma_j$), in V4
-the projection of the distributional gradient of the DG height including its jumps across the edges
-(Dumbser's (38)). The conservation proof of Proposition~\ref{prop:conservation} carries over word for word
-with $\hat\D$, $\M_H$ and $\mathbb B$ in place of $\D$, $\M$ and $\G^{\mathsf T}\D$, since $\dot\bu\in\mathcal V_h$
-and $\dot h,K+gh\in\mathcal H_h$. The jump dissipation \eqref{eq:jump} is applied on the dual faces, where
-the height of either variant is single valued; the velocity of $\mathcal V_h$ jumps only there.
-
-\subsection{Consistency of V4 with rotation}
-For $N=0$ the height of V4 is constant per triangle and its gradient on $R_j$ is the jump across $\Gamma_j$
-times the normal $\mathbf n_j$: the gradient has no tangential component. The full velocity vector of the
-dual cell, however, feels the Coriolis force of its normal component, $f\rhat\times u_n\mathbf n_j$, which is
-tangential and cannot be balanced. Geostrophic balance is impossible; Williamson case~2 shows an $O(1)$
-velocity error that does not decrease with the mesh (inertial oscillations). Dumbser's V4 for $N=0$ is the
-staggering of classical semi-implicit schemes, which carry only the normal velocity; with the full vector and
-without rotation (as in his tests) the problem does not arise. For $N\ge1$ the gradients inside the
-triangles provide the tangential part, but the jumps $[h]=O(\Delta x^{N+1})$ of the DG height, spread over a
-dual cell of area $O(\Delta x^2)$, make the discrete gradient only $O(\Delta x^N)$ accurate: measured
-$\|\hat\D^{-1}\mathbb B^{\mathsf T}h-\nabla h\|/\|\nabla h\|=3.3,1.7\cdot10^{-2}$ ($N=1$, $r=3,4$) and
-$2.9,0.72\cdot10^{-3}$ ($N=2$), against $2.1,0.53\cdot10^{-3}$ and $5.8,0.72\cdot10^{-5}$ for V3. The
-imbalance excites oscillations of the large velocity space that the energy-conserving scheme does not damp.
-
-%======================================================================
-\section{Comparison of the four variants on triangles}\label{sec:comparison}
-\begin{center}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lcccc}
-\toprule
- & V1 & V2 & V3 & V4\\
-\midrule
-height & $P_{N+1}$ continuous & $P_{N+1}$ continuous & $P_{N+1}$ continuous & $P_N$ DG on $T$\\
-velocity & $P_N^2$ DG, covariant & $P_{N+1}$ continuous, tangent & $P_N$ on $R_j$, continuous in $R_j$ & as V3\\
-mass flux & $\Pi_D(h\bu)$ & $\Pi_D(h\tilde\bu)$ & $\Pi_V(h\bu)$ & $\Pi_V(h\bu)$\\
-gradient & exact $\G$ & exact in $\U_h$ & $\Pi_V\nabla$ & $\Pi_V$ of distributional\\
-unknowns per triangle, $N=1$ (u + h) & 6 + 2 & 4 + 2 & 12 + 2 & 12 + 3\\
-velocity mass matrix & block $(N+1)(N+2)$ & global, $h$-weighted (PCG) & block $2(N+1)^2$ & block $2(N+1)^2$\\
-dissipation needed & edge jumps & (APVM: insufficient) & dual-face jumps & dual-face jumps\\
-$k_{\max}\Delta x$, $N=1$ & 7.54 & 3.9 (fan) & 5.50 & 10.05\\
-W2 order, $N=0$ / $N\ge1$ & 1 (u), 2 (h) / $N+1$ & irregular / $N+1$ & 1 (u), 2 (h) / $N+1$ & none / $N$\\
-\bottomrule
-\end{tabular}}
-\end{center}
-Unknowns per triangle on an icosahedral mesh ($E/T=3/2$, $V/T=1/2$; a continuous space of degree $k$ has
-$k^2/2$ unknowns per triangle). $k_{\max}\Delta x$ on the icosahedral mesh of level 4 (V2: fan triangles of
-the hexagonal mesh of level 3).
-
-\paragraph{Williamson case~2} on icosahedral triangles of level $r$ ($20\cdot4^r$ cells), one day, RK4 at a
-quarter of the stability limit, energy-conserving schemes (no dissipation), relative $L^2$ errors and
-observed orders:
-\input{cgdg_w2_tri_table.tex}
-V3 converges like V1, with the same order and errors within $20$--$25\,\%$ for $N=1$; for $N=0$ its errors
-are 3 (height) to 6 (velocity) times smaller than those of V1. Its time step is 1.4 times larger
-($k_{\max}\Delta x=5.5$ against $7.5$), but it has twice as many velocity unknowns. V4 does not converge
-without dissipation: for $N=0$ by the missing balance of Section~\ref{sec:v34}, for $N=1$ because the
-first-order imbalance excites undamped oscillations (error $15\,\%$ after a quarter day). With the dual-face
-dissipation ($\alpha=1$) the error of V4, $N=1$, after one day is $8.1\cdot10^{-2}$ ($r=2$) and $2.9\cdot10^{-2}$
-($r=3$), bounded but far above V1 and V3; V4 also has the smallest time step.
-For $N=2$ V1 and V3 converge with order three and nearly equal errors, while V4 again stagnates at a velocity
-error of a few percent ($3$--$5\cdot10^{-2}$); a V3 step costs about five times a V1 step at $N=2$.
-
-\IfFileExists{cgdg_galewsky_tri.tex}{\input{cgdg_galewsky_tri.tex}}{}
-
-\paragraph{Assessment.} V1 is the simplest and most robust variant: exact gradient, block-diagonal mass
-matrices, order $N+1$, smooth Galewsky with the edge dissipation. V2 allows twice the time step and needs
-no edge terms, but its equal-order pair produces cell-scale noise in the Galewsky jet. V3 is as accurate as
-V1, allows a 1.4 times larger time step and is better for $N=0$, at twice the number of velocity unknowns;
-in the Galewsky jet it keeps more enstrophy than V1 but shows a weak cell-scale pattern and costs more wall time.
-V4, with the DG height, loses one order in the gradient and cannot represent geostrophic balance for
-$N=0$; in the rotating, vector-invariant setting it is the weakest variant, and its Galewsky jet is noisy and
-imprinted by the mesh.
-
-%======================================================================
-\section{Implementation in \code{dmplex}}
-\code{src/ShallowWater/CGDGShallowWater.jl}:
-\begin{itemize}
-\item \code{create\_fan\_mesh(primal)}: fan triangulation, label \code{fan\_parent\_cell}.
-\item \code{CovariantVelocity(dm, N)}: the covariant broken velocity, $P_N$ nodal basis for both
-components, dofs numbered triangle by triangle.
-\item \code{CGDGShallowWater(dm, N; gravity, coriolis, degree=3N+3, upwind=1)} on a triangle mesh:
-$\W_h$ = \code{Lagrange(N+1)}. The setup assembles sparse interpolation matrices from the coefficients
-to the values at all quadrature points ($I_W$, and $I_U$ for the three Cartesian components of
-$JG^{-1}\hat\phi$), the weights $w\det J$, $\G$ (nodal derivatives), $\C$,
-$\D=\sum_kI_{U,k}^{\mathsf T}WI_{U,k}$ and $\M=I_W^{\mathsf T}WI_W$, and their solvers (block inverses and
-Cholesky); for the jump dissipation the left and right traces of $\U_h$ and the values of $\W_h$ at
-$N+2$ Gauss points of every edge.
-\item \code{max\_wavenumber(m)}: $\sqrt{\lambda_{\max}(\M^{-1}\G^{\mathsf T}\D\G)}$ by power iteration;
-the example sets $\Delta t=0.8\cdot2.8/\bigl((\sqrt{gH}+U)\,k_{\max}\bigr)$ (RK4 on the imaginary axis).
-\item \code{tendency!(dy, y, m)}: \eqref{eq:vort}--\eqref{eq:cont} and \eqref{eq:jump} with sparse
-products at the quadrature points; \code{initial\_state}, \code{total\_mass}, \code{total\_energy},
-\code{potential\_enstrophy}, \code{absolute\_vorticity}, \code{relative\_vorticity},
-\code{center\_values}.
-\item \code{examples/cgdg\_galewsky.jl}: Galewsky test on the fan triangles of the hexagonal mesh or of
-the cubed sphere, or on icosahedral triangles, RK4.
-\item \code{test/cgdg.jl}: identities, conservation, block structure; for V2 the tangent bases, mass
-and exact energy rate, and the vorticity of solid-body rotation.
-\end{itemize}
-\code{src/ShallowWater/CGDGV2ShallowWater.jl} (Section~\ref{sec:v2}):
-\begin{itemize}
-\item \code{CGDGV2ShallowWater(dm, N; gravity, coriolis, degree=3N+3, tol=1e-13)} builds a V1 model
-(\code{upwind=0}) for the spaces, the quadrature and $\G$, the node coordinates of $\W_h$ and the
-tangent bases; the state vector is $[a;b;h]$ (\code{state\_dofs}, \code{height\_dofs}).
-\item \code{state\_points}, \code{state\_load}: $\tilde\bu$ at the quadrature points and the load
-$\int\bw\cdot\mathbf v$; \code{solve\_state\_mass}: the preconditioned CG for the $h$-weighted mass matrix,
-warm-started with the tendency of the previous stage.
-\item \code{tendency!}, \code{initial\_state} (L2 projections), \code{total\_energy},
-\code{potential\_enstrophy}, \code{absolute\_vorticity}, \code{relative\_vorticity},
-\code{max\_wavenumber} (power iteration on the operator above).
-\item \code{examples/cgdg\_galewsky.jl \dots{} v2 [apvm]} runs the Galewsky test with V2; \code{apvm}
-is $\tau/\Delta t$ (default 0.5; \code{model.apvm[] = }$\tau$).
-\end{itemize}
-\code{src/ShallowWater/DualCGDGShallowWater.jl} (Section~\ref{sec:v34}):
-\begin{itemize}
-\item \code{DualCGDGShallowWater(dm, N; variant=:v3 | :v4, gravity, coriolis, degree=3N+3, upwind=1)} on a
-closed triangle mesh: the halves of the dual cells in the reference coordinates of their triangles, the
-tangent bases of the edges, the point matrices $I_W$, $I_H$, $I_V$, $\mathbb B$ (for V4 with the edge
-integrals, \code{dual\_edge\_flux}), $\C$, $\hat\D$, $\M_W$, $\M_H$, and the traces on the dual faces
-(\code{dual\_face\_traces}).
-\item \code{tendency!}, \code{initial\_state}, \code{total\_mass}, \code{total\_energy},
-\code{potential\_enstrophy}, \code{max\_wavenumber}
-($\sqrt{\lambda_{\max}(\M_H^{-1}\mathbb B\hat\D^{-1}\mathbb B^{\mathsf T})}$).
-\item \code{examples/cgdg\_galewsky.jl triangle \dots{} v3|v4}; \code{test/cgdg.jl}: block sizes, no force
-from a constant height, mass, exact energy rate, dissipation.
-\end{itemize}
-The current version is serial and on the CPU; the sparse interpolation matrices are simple but
-memory heavy. Cell-local kernels as in \code{NonlinearShallowWater} are the obvious next step.
-
-%======================================================================
-\section{Results}\label{sec:results}
+\section{V1 on fan triangles}\label{sec:results}
 \input{cgdg_results.tex}
 
-%======================================================================
-\section{Outlook}\label{sec:outlook}
-\begin{enumerate}
-\item \emph{Semi-implicit height stage} (Dumbser's pressure stage): with
-$\bu^{n+1}=\bu^*-\Delta t\,g\G h^{n+1}$ and the flux $\Pi_D(h^n\bu^{n+1})$, the continuity equation
-gives
-\[
-\bigl(\M+\Delta t^2g\,\Kst_{h^n}\bigr)h^{n+1}=\M h^n-\Delta t\,\G^{\mathsf T}\D\,\Pi_D(h^n\bu^*),\qquad
-(\Kst_{h^n})_{pq}=\int h^n\nabla\psi_p\cdot\nabla\psi_q ,
-\]
-symmetric positive definite, exactly mass conserving, and energy stable for every $\Delta t$ (the
-projection drops out because $\nabla\psi_p\in\U_h$). It removes the gravity-wave limit of the time
-step.
-\item \emph{V3 and V4 on polygons}: the fan triangles of every primal edge form the dual cell
-$R_j$; the velocity continuous inside $R_j$ with a continuous (V3) or a polygonal DG height (V4).
-\item \emph{Enstrophy control}: in addition to the jump dissipation, upwinded PV (APVM).
-\item \emph{Performance}: cell kernels (KernelAbstractions, GPU), MPI with the \code{Parallel}
-module, static condensation of the interior nodes of the fan macro elements.
-\end{enumerate}
+\section{V2 on fan triangles}\label{sec:v2fan}
+Williamson case~2, fan triangles of the hexagonal mesh of level $r$:
+\input{cgdg_w2_v2_table.tex}
+\input{cgdg_galewsky_v2.tex}
 
-\section*{References}
+%======================================================================
+\chapter*{References}
+\addcontentsline{toc}{chapter}{References}
 \begin{itemize}
 \item M.~Dumbser, A comparison of four variants of staggered semi-implicit CG-DG schemes for
 incompressible and weakly compressible flows, arXiv:2612.09711, 2026.

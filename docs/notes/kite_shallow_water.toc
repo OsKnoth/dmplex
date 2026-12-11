@@ -1,0 +1,37 @@
+\contentsline {section}{\numberline {1}Equations}{1}{section.1}%
+\contentsline {section}{\numberline {2}The kite grid}{2}{section.2}%
+\contentsline {paragraph}{Construction.}{2}{section*.2}%
+\contentsline {paragraph}{Cell centers.}{2}{section*.3}%
+\contentsline {section}{\numberline {3}Finite-element spaces}{2}{section.3}%
+\contentsline {paragraph}{Height: \texttt {KiteRadau(p)}.}{2}{section*.4}%
+\contentsline {paragraph}{Velocity: \texttt {KiteBrokenRT(k)}.}{3}{section*.5}%
+\contentsline {paragraph}{Other velocity spaces.}{3}{section*.6}%
+\contentsline {paragraph}{Vorticity.}{3}{section*.7}%
+\contentsline {paragraph}{Implementation.}{3}{section*.8}%
+\contentsline {section}{\numberline {4}Discrete operators}{3}{section.4}%
+\contentsline {paragraph}{Divergence.}{4}{section*.9}%
+\contentsline {paragraph}{Gradient.}{4}{section*.10}%
+\contentsline {paragraph}{Vorticity, kinetic energy, Coriolis.}{4}{section*.11}%
+\contentsline {section}{\numberline {5}Semi-discrete schemes and conservation}{4}{section.5}%
+\contentsline {paragraph}{Linear.}{4}{section*.12}%
+\contentsline {paragraph}{Nonlinear, poster form.}{4}{section*.13}%
+\contentsline {paragraph}{Nonlinear, conservative variant (default).}{5}{section*.14}%
+\contentsline {section}{\numberline {6}Numerical results}{5}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Lowest order}{5}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Linear model}{5}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Nonlinear model}{6}{subsection.6.3}%
+\contentsline {paragraph}{Quadrature.}{6}{section*.15}%
+\contentsline {paragraph}{Curved versus chordal elements.}{6}{section*.16}%
+\contentsline {subsection}{\numberline {6.4}Velocity spaces: RT, BDM and the pair of Wess et al.}{6}{subsection.6.4}%
+\contentsline {paragraph}{Wess pair with Coriolis.}{7}{section*.17}%
+\contentsline {subsection}{\numberline {6.5}Kite method versus the standard mixed setup on the kite quads}{7}{subsection.6.5}%
+\contentsline {subsection}{\numberline {6.6}Galewsky jet}{7}{subsection.6.6}%
+\contentsline {subsection}{\numberline {6.7}Bickley jet}{7}{subsection.6.7}%
+\contentsline {section}{\numberline {7}Open questions and proposals}{7}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Other velocity elements}{7}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Damping}{8}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Comparison with the standard mixed setup on the kite quads}{8}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.4}Parallelization}{8}{subsection.7.4}%
+\contentsline {paragraph}{Kernels.}{8}{section*.18}%
+\contentsline {paragraph}{Distribution (MPI).}{8}{section*.19}%
+\contentsline {paragraph}{First scaling test.}{9}{section*.20}%

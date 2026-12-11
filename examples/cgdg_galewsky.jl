@@ -9,7 +9,9 @@
 # triangle (icosahedral); cfl relative to the RK4 limit on the imaginary axis for the fastest gravity
 # wave (default 0.8); upwind: factor of the edge-jump dissipation of V1 (default 1, 0: energy conserving);
 # variant: v1 (default), v2 (continuous state velocity, CGDGV2ShallowWater), v3 or v4 (velocity on the
-# barycentric dual cells, continuous or DG height, DualCGDGShallowWater, triangle meshes only); apvm: for v2, the APVM
+# barycentric dual cells, continuous or DG height, DualCGDGShallowWater, triangle meshes only) or v1c (V1 in
+# conservation form, momentum h u in the DG space, Rusanov flux, CGDGConservativeShallowWater; upwind is then
+# the factor of the Rusanov dissipation); apvm: for v2, the APVM
 # time scale in units of the time step (default 0.5, 0: off). Nondimensional units a = Ω = 1, heights in
 # units of 10 km (as examples/galewsky.jl). Writes the relative vorticity at the cell centres
 # (cgdg_galewsky_<mesh>_<res>_N<N>.vtkhdf) and a lat-lon sample (….txt) for plotting.
@@ -29,7 +31,7 @@ end
 
 "Relative vorticity (1/s) on a regular lat-lon grid, by locating every sample in the mesh."
 function latlon_vorticity(m, ζ; nlon=360, nlat=180)
-    m = m isa CGDGV2ShallowWater ? m.base : m
+    m = m isa Union{CGDGV2ShallowWater, CGDGConservativeShallowWater} ? m.base : m
     centers = [normalize(sum(cell_coordinates(m.dm, c))) for c in cell_range(m.dm)]
     cells = collect(cell_range(m.dm))
     out = zeros(nlat, nlon)
@@ -65,6 +67,7 @@ function cgdg_main(args)
 
     dm = cgdg_mesh(mesh, resolution)
     setup = @elapsed m = variant == "v2" ? CGDGV2ShallowWater(dm, N; gravity=G, coriolis=x -> 2x[3], tol=1e-10) :
+                         variant == "v1c" ? CGDGConservativeShallowWater(dm, N; gravity=G, coriolis=x -> 2x[3], rusanov=upwind) :
                          variant in ("v3", "v4") ?
                          DualCGDGShallowWater(dm, N; variant=Symbol(variant), gravity=G, coriolis=x -> 2x[3], upwind) :
                          CGDGShallowWater(dm, N; gravity=G, coriolis=x -> 2x[3], upwind)
