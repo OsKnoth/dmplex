@@ -1,0 +1,28 @@
+\paragraph{Galewsky jet.} Fan triangles of the cubed sphere $6\times24^2$ (13824 triangles, 192 km), $N=1$,
+RK4 at 80\,\% of the stability limit, 6 days, compared with V1 on the same mesh:
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+ & $\Delta t$ & $\max|\zeta|$, day 6 & enstrophy change & energy change\\
+\midrule
+V1, jump dissipation & 108 s & $1.46\cdot10^{-4}\,\mathrm{s}^{-1}$ & $-2.1\cdot10^{-2}$ & $-8.7\cdot10^{-5}$\\
+V2, no dissipation & 227 s & $5.29\cdot10^{-4}\,\mathrm{s}^{-1}$ & $+5.5\cdot10^{-2}$ & $-5.8\cdot10^{-9}$\\
+V2, APVM $\tau=\Delta t/2$ & 227 s & $3.41\cdot10^{-4}\,\mathrm{s}^{-1}$ & $+1.9\cdot10^{-2}$ & $-5.4\cdot10^{-9}$\\
+V2, APVM $\tau=\Delta t$ & 227 s & $4.91\cdot10^{-4}\,\mathrm{s}^{-1}$ & $+4.8\cdot10^{-3}$ & $-5.2\cdot10^{-9}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+V2 is smooth up to day 4; then noise at the scale of single cells grows in the vortex cores and between
+$20^\circ$ and $70^\circ$\,N (Figure~\ref{fig:galewsky_v2}). The anticipated potential vorticity (APVM),
+$\omega^*=h(q-\tau\,\tilde\bu\cdot\nabla q)$ with $q=\Pi_W(\omega/h)$ in the PV term, keeps the exact energy
+conservation (the PV term does no work for any vorticity) and removes most of the enstrophy growth, so
+the vortex chain becomes clearer; but the cell-scale noise stays. It is therefore not (only) an enstrophy
+cascade but lies in the height and divergence modes of the equal-order pair, which APVM does not reach.
+V2 in this explicit, vector-invariant form was not pursued further.
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/cgdg_galewsky_v2.png}
+\caption{Galewsky jet, relative vorticity at day 6, $N=1$, fan triangles of the cubed sphere: V1 with jump
+dissipation, V2 without dissipation, V2 with APVM $\tau=\Delta t/2$ and $\tau=\Delta t$ (top to bottom).}
+\label{fig:galewsky_v2}
+\end{figure}

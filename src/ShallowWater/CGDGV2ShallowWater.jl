@@ -22,6 +22,12 @@ functions `w`) conserves mass and the energy `∫ h|ũ|²/2 + g h²/2` exactly f
 The `h`-weighted mass matrix of `Wₜ` changes with `h` and is inverted by
 conjugate gradients (preconditioned with the mass matrix of `W`) to the relative tolerance `tol`. No edge terms and no Riemann solver are involved.
 The state vector is `[a; b; h]` (tangent components of `ũ` at the nodes, then the height).
+
+`apvm = τ > 0` (also settable later, `model.apvm[] = τ`) replaces the vorticity in the PV term by the
+anticipated potential vorticity, `ω* = h (q - τ ũ ⋅ ∇q)` with `q = Π_W(ω/h)` and its exact gradient: the
+energy stays exactly conserved (the PV term does no work for any vorticity), while potential enstrophy
+cascading to the grid scale is removed (Sadourny and Basdevant 1985, Ringler et al. 2010); `τ = Δt/2`
+is the usual choice.
 """
 struct CGDGV2ShallowWater
     base::CGDGShallowWater                 # spaces, quadrature, exact gradient, mass matrices
@@ -30,6 +36,7 @@ struct CGDGV2ShallowWater
     t2::Vector{SVector{3, Float64}}
     tol::Float64
     maxiter::Int
+    apvm::Base.RefValue{Float64}           # APVM time scale τ (0: off)
 end
 
 "Unit vectors of the nodes of the continuous space `W`."
@@ -55,11 +62,12 @@ function tangent_basis(r::SVector{3, Float64})
 end
 
 function CGDGV2ShallowWater(dm::Plex, N::Integer; gravity::Real=1.0, coriolis=x -> 2x[3],
-                            degree::Integer=3N + 3, tol::Real=1e-13, maxiter::Integer=500)
+                            degree::Integer=3N + 3, tol::Real=1e-13, maxiter::Integer=500, apvm::Real=0.0)
     base = CGDGShallowWater(dm, N; gravity, coriolis, degree, upwind=0.0)
     nodes = node_points(base.W, dm)
     basis = tangent_basis.(nodes)
-    return CGDGV2ShallowWater(base, nodes, first.(basis), last.(basis), Float64(tol), Int(maxiter))
+    return CGDGV2ShallowWater(base, nodes, first.(basis), last.(basis), Float64(tol), Int(maxiter),
+                              Ref(Float64(apvm)))
 end
 
 state_dofs(m::CGDGV2ShallowWater) = 1:2num_dofs(m.base.W)
@@ -158,7 +166,13 @@ function tendency!(dy::AbstractVector, y::AbstractVector, m::CGDGV2ShallowWater)
     ω = b.M \ (b.fload - curl_load(m, uq))
     K = b.M \ (b.IW' * (w .* (dot.(uq, uq) ./ 2)))
     gradΦ = point_vectors(b, b.G * (K .+ b.gravity .* h))   # exact, in U
-    R = .-(b.IW * ω) .* cross.(b.rhat, Fq) .- hq .* gradΦ
+    ωq = b.IW * ω
+    τ = m.apvm[]
+    if τ > 0                                                # APVM: q* = q - τ ũ ⋅ ∇q, ω* = h q*
+        qW = b.M \ (b.IW' * (w .* ωq ./ hq))                 # q = ω/h projected onto W
+        ωq = ωq .- τ .* hq .* dot.(uq, point_vectors(b, b.G * qW))
+    end
+    R = .-ωq .* cross.(b.rhat, Fq) .- hq .* gradΦ
     dv = view(dy, state_dofs(m))
     x0 = all(isfinite, dv) ? Vector(dv) : nothing            # warm start from the previous stage
     dv .= solve_state_mass(m, hq, h, state_load(m, R); x0)
