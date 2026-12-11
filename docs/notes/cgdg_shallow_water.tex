@@ -610,7 +610,8 @@ no edge terms, but its equal-order pair produces cell-scale noise in the Galewsk
 V1, allows a 1.4 times larger time step and is better for $N=0$, at twice the number of velocity unknowns;
 in the Galewsky jet it keeps more enstrophy than V1 but shows a weak cell-scale pattern and costs more wall time.
 V4, with the DG height, loses one order in the gradient and cannot represent geostrophic balance for
-$N=0$; in the rotating, vector-invariant setting it is the weakest variant.
+$N=0$; in the rotating, vector-invariant setting it is the weakest variant, and its Galewsky jet is noisy and
+imprinted by the mesh.
 
 %======================================================================
 \section{Implementation in \code{dmplex}}
