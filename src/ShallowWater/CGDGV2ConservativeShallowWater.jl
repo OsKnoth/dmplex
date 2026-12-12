@@ -4,7 +4,7 @@
 # order N. Theory: docs/notes/cgdg_shallow_water.tex, chapter V2c.
 
 """
-    CGDGV2ConservativeShallowWater(dm, N; gravity=1, coriolis=x -> 2x[3], degree=3N + 3)
+    CGDGV2ConservativeShallowWater(dm, N; gravity=1, coriolis=x -> 2x[3], degree=3N + 3, cip=0)
 
 Nonlinear rotating shallow-water equations in conservation form with variant V2 of Dumbser (2026): the
 height `h` and the **state momentum** `m̃` lie in the continuous space `W = Lagrange(N + 1)` (`m̃` with two
@@ -18,18 +18,45 @@ Dumbser's (41)), and the nodal tendencies are projected onto the tangent planes 
     M ḣ = ∫ ∇ψ ⋅ m = Gᵀ D m,
 
 where `-ḣ = ∇ₕ⋅m` is the discrete divergence of the flux momentum and `∇h = G h` is exact. The mass matrix
-is the constant `M` of `W` (Cholesky); no edge terms, no Riemann solver and no dissipation. Mass is
-conserved exactly. The state vector is `[a; b; h]` (tangent components of `m̃` at the nodes, then `h`).
+is the constant `M` of `W` (Cholesky); no edge terms, no Riemann solver. Mass is conserved exactly. The
+state vector is `[a; b; h]` (tangent components of `m̃` at the nodes, then `h`).
+
+With `cip > 0` a weak dissipation, the continuous interior penalty of Burman for equal-order continuous
+pairs, is added to the continuity equation and to every Cartesian momentum component (`q = h, m̃_k`):
+
+    M q̇ -= Σ_edges ∫ cip ⋅ s ⋅ h_e² [∂ₙq] [∂ₙψ] ds,    s = |ṽ| + √(g h),
+
+with `h_e` the edge length and `∂ₙ` the normal derivative of the exact gradient `G q` on either side. It
+vanishes for smooth solutions (consistent), for constants (exact mass, lake at rest), and damps the
+cell-scale modes of the equal-order pair. `cip = 0` (default) is Dumbser's V2 without dissipation.
 """
 struct CGDGV2ConservativeShallowWater
     v2::CGDGV2ShallowWater       # nodes, tangent bases, and the V1 spaces in v2.base
     fq::Vector{Float64}
+    cip::Float64
+    normals::Vector{SVector{3, Float64}}  # edge conormals out of the left cell at the edge points
+    he::Vector{Float64}                   # edge length at the edge points
 end
 
 function CGDGV2ConservativeShallowWater(dm::Plex, N::Integer; gravity::Real=1.0, coriolis=x -> 2x[3],
-                                        degree::Integer=3N + 3)
+                                        degree::Integer=3N + 3, cip::Real=0.0)
     v2 = CGDGV2ShallowWater(dm, N; gravity, coriolis, degree)
-    return CGDGV2ConservativeShallowWater(v2, coriolis.(v2.base.rhat))
+    b = v2.base
+    np = N + 2
+    he = repeat(vec(sum(reshape(b.edge_weights, np, :); dims=1)); inner=np)
+    return CGDGV2ConservativeShallowWater(v2, coriolis.(b.rhat), Float64(cip), edge_normals(dm, b.W, np), he)
+end
+
+"Load `-Σ_edges ∫ coef [∂ₙq] [∂ₙψ] ds` of the continuous interior penalty for the `W` function `q`."
+function cip_load(b, normals, coef, q)
+    g = b.G * q
+    t = coef .* dot.(trace_vectors(b.EL, g) .- trace_vectors(b.ER, g), normals)
+    r = zeros(size(b.G, 1))
+    for d in 1:3
+        td = t .* getindex.(normals, d)
+        r .+= b.EL[d]' * td .- b.ER[d]' * td
+    end
+    return -(b.G' * r)
 end
 
 state_dofs(m::CGDGV2ConservativeShallowWater) = state_dofs(m.v2)
@@ -37,6 +64,9 @@ height_dofs(m::CGDGV2ConservativeShallowWater) = height_dofs(m.v2)
 max_wavenumber(m::CGDGV2ConservativeShallowWater; kw...) = max_wavenumber(m.v2; kw...)
 center_values(m::CGDGV2ConservativeShallowWater, a) = center_values(m.v2, a)
 total_mass(m::CGDGV2ConservativeShallowWater, y) = total_mass(m.v2, y)
+
+"Values of the nodal vectors `v` (a `W` function per Cartesian component) at the edge points."
+trace_vectors_W(b, v) = (c = ntuple(k -> b.EW * getindex.(v, k), 3); SVector{3, Float64}.(c[1], c[2], c[3]))
 
 "Nodal Cartesian vectors from the tangent components `[a; b]`."
 function nodal_vectors(v2::CGDGV2ShallowWater, s::AbstractVector)
@@ -84,9 +114,15 @@ function tendency!(dy::AbstractVector, y::AbstractVector, m::CGDGV2ConservativeS
     m̃q = state_points(v2, s)                                   # state momentum at the points
     mD = b.D \ vector_load(b, m̃q)                              # flux momentum Π_D m̃
     mq = point_vectors(b, mD)
-    hdot = b.M \ (b.G' * (b.Dmat * mD))
+    m̃n = nodal_vectors(v2, s)
+    ṽ = m̃n ./ h                                                 # nodal state velocity
+    if m.cip > 0
+        he_h = b.EW * h
+        sp = norm.(trace_vectors_W(b, m̃n)) ./ he_h .+ sqrt.(b.gravity .* max.(he_h, 0))
+        coef = m.cip .* b.edge_weights .* sp .* m.he .^ 2
+    end
+    hdot = b.M \ (b.G' * (b.Dmat * mD) .+ (m.cip > 0 ? cip_load(b, m.normals, coef, h) : 0))
     hdotq = b.IW * hdot
-    ṽ = nodal_vectors(v2, s) ./ h                               # nodal state velocity
     force = .-m.fq .* cross.(b.rhat, m̃q) .- b.gravity .* hq .* point_vectors(b, b.G * h)
     T = ntuple(3) do k
         vk = getindex.(ṽ, k)
@@ -95,6 +131,7 @@ function tendency!(dy::AbstractVector, y::AbstractVector, m::CGDGV2ConservativeS
             (b.IW' * (w .* dot.(mq, point_vectors(b, b.G * vk)))) ./ 2 .+
             (b.IW' * (w .* vkq .* hdotq)) ./ 2 .+
             b.IW' * (w .* getindex.(force, k))
+        m.cip > 0 && (r .+= cip_load(b, m.normals, coef, getindex.(m̃n, k)))
         b.M \ r
     end
     Tn = [SVector(T[1][p], T[2][p], T[3][p]) for p in 1:n]

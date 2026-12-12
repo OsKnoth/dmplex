@@ -107,6 +107,7 @@
         chgt(x) = ch0 - (c0 + c0^2 / 2) * x[3]^2
         pv = dmplex.ShallowWater.point_vectors
         for make in (dm -> CGDGV2ConservativeShallowWater(dm, 1),
+                     dm -> CGDGV2ConservativeShallowWater(dm, 1; cip=0.001),
                      dm -> DualCGDGConservativeShallowWater(dm, 1; variant=:v3),
                      dm -> DualCGDGConservativeShallowWater(dm, 1; variant=:v4))
             res = map(2:3) do r

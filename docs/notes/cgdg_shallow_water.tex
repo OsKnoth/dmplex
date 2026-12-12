@@ -611,7 +611,25 @@ $\int|\tilde\bm|^2/(2h)+\tfrac g2h^2$ is not conserved exactly, but changes only
 the nodal velocity with the quadrature.
 
 \section{Dissipation}
-None: no edge terms, no Rusanov flux, as in Dumbser's V2.
+Dumbser's V2 has none: no edge terms, no Rusanov flux. As an option, a weak dissipation for the
+cell-scale modes of the equal-order pair is the continuous interior penalty (CIP) of Burman and
+Hansbo, added to the continuity equation and to every Cartesian momentum component, $q\in\{h,\tilde m_k\}$:
+\begin{equation}\label{eq:cip}
+\M\dot q\;\mathrel{-}=\;\sum_{\text{edges }e}\int_e\gamma\,s\,h_e^2\,[\partial_nq]\,[\partial_n\psi_p]\,ds,
+\qquad s=|\tilde\bv|+\sqrt{gh},
+\end{equation}
+with the edge length $h_e$, the factor $\gamma$ (\code{cip}) and the normal derivatives of the exact
+gradients $\G q\in\U_h$ on both sides of the edge. The penalty vanishes for constants (exact mass, lake
+at rest) and for smooth solutions up to the jumps of the derivatives of the interpolant, so it is
+consistent; it is symmetric positive semi-definite and damps exactly the modes that the equal-order pair
+does not control. The energy is no longer conserved, but decreases. It uses only the edge traces of $\G$
+that V1 has anyway; the mass matrix stays $\M$.
+
+The penalty is stiff. Its spectral radius, relative to that of the gravity waves $c\,k_{\max}$, is
+independent of the mesh, about $85\gamma$ for $N=0$ and $440\gamma$ for $N=1$ (inverse inequality of
+$P_{N+1}$ for the derivative jumps). With RK4 at 0.8 of the gravity-wave limit the explicit step is stable
+for $\gamma\lesssim0.016$ ($N=0$) and $\gamma\lesssim0.003$ ($N=1$); $\gamma=0.05$ blows up. Already
+$\gamma=10^{-3}$ damps the cell-scale modes with a rate of the order of their gravity-wave frequency.
 
 \section{Results}
 \paragraph{Williamson case 2:}
@@ -636,11 +654,48 @@ run is 1.5 times as long as with V1.
 \label{fig:gal_v2c}
 \end{figure}
 
+\paragraph{With the continuous interior penalty.} Williamson case 2 with $\gamma=0.0005$:
+\input{cgdg_w2_tri_v2c_cip.tex}
+The penalty does not only keep the order, it reduces the errors markedly: for $N=1$ at $r=5$ by a factor
+of 4 in the height and 2.5 in the velocity, with order 3 in the height between $r=4$ and $r=5$; for $N=2$ by
+a factor of 6 (height) and 24 (velocity) at $r=4$, and both variables converge with order 4. The
+dispersive error of the cell-scale modes of the equal-order pair dominates the Williamson errors of V2 and
+V2c, and the penalty removes it. The energy loss is small ($3.5\cdot10^{-9}$ for $N=1$, $r=5$).
+
+Galewsky jet, $N=1$, level 5:
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+ & $\gamma$ & $\max|\zeta|$ [s$^{-1}$] & energy & enstrophy\\
+\midrule
+V2c & 0 & $1.74\cdot10^{-4}$ & $7.2\cdot10^{-9}$ & $3.3\cdot10^{-4}$\\
+V2c + CIP & 0.0005 & $1.49\cdot10^{-4}$ & $-3.4\cdot10^{-6}$ & $-4.6\cdot10^{-3}$\\
+V2c + CIP & 0.0015 & $1.50\cdot10^{-4}$ & $-6.0\cdot10^{-6}$ & $-6.4\cdot10^{-3}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Already $\gamma=0.0005$ removes the cell-scale noise completely (Figure~\ref{fig:gal_v2c_cip}). The energy
+loss is five times smaller than with V1 and thirteen times smaller than with V1c, the enstrophy loss two to four times smaller, and the
+filaments and the irregular roll-up of the vortices, which the Rusanov variants V1c, V3c, V4c replace by
+a regular chain, are kept. Until day 4 the energy decreases by only $2\cdot10^{-7}$ per day; the loss
+grows when the enstrophy cascade reaches the grid scale. The penalty costs a few edge traces per stage;
+the wall time per step is that of V2c.
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/cgdg_galewsky_tri_v2c_cip.png}
+\caption{Galewsky jet, relative vorticity at day 6, level 5, $N=1$: V2 with APVM, V2c without
+dissipation, and V2c with the continuous interior penalty \eqref{eq:cip}, $\gamma=0.0005$ and $0.0015$.}
+\label{fig:gal_v2c_cip}
+\end{figure}
+
 \section{Assessment}
 V2c is the better form of V2: the same unknowns, accuracy and time step, a constant mass matrix instead of
 the $h$-weighted CG solve, almost exact energy conservation without any dissipation, and a visibly less
-noisy Galewsky jet. The noise of the equal-order pair is reduced, not removed; a long run will need a
-weak dissipation (e.g.\ a jump penalty on the flux momentum or a filter of the height).
+noisy Galewsky jet. Without dissipation the noise of the equal-order pair is reduced, not removed. With
+the continuous interior penalty ($\gamma\approx5\cdot10^{-4}$) V2c becomes the best variant on triangles:
+the smallest Williamson errors of all variants (order 4 for $N=2$), a noise-free Galewsky jet with the
+weakest dissipation of all dissipative variants, and twice the time step of V1. The price is the stiffness
+of the penalty, which bounds $\gamma$ by about $0.003$ for $N=1$.
 
 %======================================================================
 \chapter{Variant V3: velocity on the dual cells, continuous height}\label{ch:v3}
@@ -937,8 +992,9 @@ smooth Galewsky with the edge dissipation, the shortest run. V1c has the same sp
 Williamson errors smaller by 1.5--2.3, but no energy conservation, a stronger damping of the jet, and it
 needs the Rusanov flux for stability. V2 allows twice the time step and needs no edge terms, but its
 equal-order pair produces cell-scale noise and the $h$-weighted mass matrix makes it expensive; V2c
-removes the CG solve, conserves the energy almost exactly and is much less noisy, which makes it the most
-attractive energy-conserving variant if a weak dissipation for the remaining noise can be found. V3 and
+removes the CG solve, conserves the energy almost exactly and is much less noisy; with the continuous
+interior penalty ($\gamma=5\cdot10^{-4}$) it is noise-free, has the smallest Williamson errors of all
+variants and the weakest dissipation of the dissipative ones, and is the recommended variant on triangles. V3 and
 V3c are as accurate as V1 and V1c with a 1.4 times larger time step, at twice the velocity unknowns and
 1.4 (V3) and 1.8 (V3c) times the run time. V4 does not converge; V4c converges but stays the least accurate and most
 expensive variant. The conservation forms with the Rusanov flux (V1c, V3c, V4c) give very similar,
