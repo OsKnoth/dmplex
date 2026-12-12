@@ -101,4 +101,33 @@
         end
         @test res[1] / res[2] > 1.8          # DG truncation error O(Δx^N); the solution converges with N+1
     end
+    @testset "V2c, V3c, V4c in conservation form" begin
+        c0, ch0 = 0.2, 1.0
+        cvel(x) = c0 * SVector(-x[2], x[1], 0.0)
+        chgt(x) = ch0 - (c0 + c0^2 / 2) * x[3]^2
+        pv = dmplex.ShallowWater.point_vectors
+        for make in (dm -> CGDGV2ConservativeShallowWater(dm, 1),
+                     dm -> DualCGDGConservativeShallowWater(dm, 1; variant=:v3),
+                     dm -> DualCGDGConservativeShallowWater(dm, 1; variant=:v4))
+            res = map(2:3) do r
+                m = make(create_spherical_mesh(r))
+                v2 = m isa CGDGV2ConservativeShallowWater
+                b = v2 ? m.v2.base : m.base
+                IHm = v2 ? b.IW : (m.base.variant == :v3 ? b.IW : b.IH)
+                y = initial_state(m, cvel, chgt)
+                dy = similar(y)
+                tendency!(dy, y, m)
+                @test abs(sum(b.weights .* (IHm * dy[height_dofs(m)]))) < 1e-14        # exact mass
+                rest = copy(y)
+                rest[v2 ? state_dofs(m) : velocity_dofs(m)] .= 0
+                rest[height_dofs(m)] .= v2 ? 1.0 : (m.base.MH \ (m.base.IH' * b.weights))
+                tendency!(dy, rest, m)
+                @test norm(dy, Inf) < 1e-11                                               # lake at rest
+                tendency!(dy, y, m)
+                d = v2 ? dmplex.ShallowWater.state_points(m.v2, dy[state_dofs(m)]) : pv(b, dy[velocity_dofs(m)])
+                sqrt(sum(b.weights .* dot.(d, d)))                                         # W2 is steady
+            end
+            @test res[1] / res[2] > 1.8
+        end
+    end
 end

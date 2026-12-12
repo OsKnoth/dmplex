@@ -28,7 +28,7 @@
 \newtheorem{remark}[lemma]{Remark}
 
 \title{Staggered CG--DG schemes for the shallow-water equations on the sphere\\[4pt]
-\large Variants V1, V1c, V2, V3 and V4 of Dumbser (2026) on triangles,\\
+\large Variants V1--V4 of Dumbser (2026) in vector-invariant and conservation form, on triangles,\\
 implemented in \code{dmplex.jl}}
 \author{Oswald Knoth}
 \date{Working notes, \today}
@@ -55,6 +55,9 @@ conservation form, with the DG flux $\bm\otimes\bv$ and Dumbser's Rusanov flux, 
 and allows twice the time step, but the Galewsky jet develops cell-scale noise.
 \item[V3, V4] the velocity on the barycentric dual cells of the edges, with a continuous (V3) or
 discontinuous (V4) height.
+\item[V2c, V3c, V4c] V2, V3 and V4 in conservation form: the continuous state momentum of V2 with
+Dumbser's skew-symmetric convection, and the dual-cell momentum of V3 and V4 with DG convection and a
+Rusanov flux on the dual faces.
 \end{description}
 A comparison chapter closes the notes; polygonal meshes and the rejected quadrilateral variants are
 collected in the appendix.
@@ -108,7 +111,8 @@ implicit. Here
 compressible Euler) and $gh$ that of the pressure;
 \item V1, V2, V3 and V4 use the vector-invariant form \eqref{eq:sw} with the vorticity in a continuous
 space, as the compatible finite-element models of Cotter and Shipton (2012); V1c uses the conservation
-form \eqref{eq:swc} with the DG convection of Dumbser's V1;
+form \eqref{eq:swc} with the DG convection of Dumbser's V1, and V2c, V3c, V4c are the conservation forms
+of V2, V3, V4, following Dumbser's weakly compressible variants (his Section 3.3);
 \item the time stepping is explicit (classical Runge--Kutta); the semi-implicit height stage is
 outlined in Chapter~\ref{ch:outlook};
 \item for the time being only triangle meshes are used; polygonal meshes are split into fan triangles
@@ -437,24 +441,32 @@ For $N=1$ V1c converges with order two in both variables, with errors smaller th
 by 1.5, velocity by 2.3 at $r=4$, against the energy-conserving V1; the Rusanov flux damps the
 dispersive errors of the jump modes). For $N=0$ both variables converge only with order one: the
 Rusanov flux is a first-order dissipation for piecewise constant momenta, and the height loses the second
-order it has in V1. The energy decreases by $1.4\cdot10^{-7}$ ($N=1$, $r=4$) in one day.
+order it has in V1. The energy decreases by $1.4\cdot10^{-7}$ ($N=1$, $r=4$) in one day. For $N=2$ the
+height converges with order 3.5 and the momentum with order 2.8. Without the Rusanov flux V1c is
+unstable: the errors grow from $r=2$ to $r=3$, and the run on level 4 blows up. The
+central conservation form has no energy estimate, and the jump modes of the DG momentum grow; the
+dissipation is necessary, not optional.
 
 \paragraph{Galewsky jet} ($\alpha=1$):
-\IfFileExists{cgdg_gal_tri_v1c.tex}{\input{cgdg_gal_tri_v1c.tex}}{\emph{(running)}}
-\IfFileExists{cgdg_v1c_galewsky_text.tex}{\input{cgdg_v1c_galewsky_text.tex}}{}
-\IfFileExists{figures/cgdg_galewsky_tri_v1c.png}{%
+\input{cgdg_gal_tri_v1c.tex}
+The jet is smooth, without cell-scale noise, and the vortices are rolled up as with V1
+(Figure~\ref{fig:gal_v1c}). The Rusanov flux damps more than the edge dissipation of V1: the energy
+decreases by $4.6\cdot10^{-5}$ and the enstrophy by 2\,\%, twice as much as with V1, and the vorticity
+maxima are lower ($1.34\cdot10^{-4}$ against $1.60\cdot10^{-4}\,\mathrm s^{-1}$). The vortex chain is more
+regular than with V1, six nearly equal vortices around the jet; the wave number of the icosahedral mesh
+competes with the localized initial perturbation. The cost per step is that of V1.
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\textwidth]{figures/cgdg_galewsky_tri_v1c.png}
 \caption{V1c, Galewsky jet, relative vorticity at day 6, icosahedral mesh of level 5, $N=1$, Rusanov flux.}
 \label{fig:gal_v1c}
-\end{figure}}{}
+\end{figure}
 
 \section{Assessment}
-\IfFileExists{cgdg_v1c_assessment.tex}{\input{cgdg_v1c_assessment.tex}}{%
 V1c keeps the spaces, the exact gradient and the cost of V1 and replaces the vector-invariant momentum
-equation by Dumbser's DG convection. It gives up the exact energy conservation, but converges with the
-same order and, for $N\ge1$, with smaller errors.}
+equation by Dumbser's DG convection. It gives up the exact energy conservation and needs the Rusanov
+flux for stability, but converges with the same order and, for $N\ge1$, with errors smaller by a factor of
+1.5 (height) and 2.3 (velocity). The Galewsky jet is smooth and somewhat more damped than with V1.
 
 %======================================================================
 \chapter{Variant V2: continuous state velocity}\label{ch:v2}
@@ -529,20 +541,27 @@ $\tau=\Delta t/2$.
 
 \section{Results}
 \paragraph{Williamson case 2} (no APVM):
-\IfFileExists{cgdg_w2_tri_v2.tex}{\input{cgdg_w2_tri_v2.tex}}{}
-\IfFileExists{cgdg_v2_w2_text.tex}{\input{cgdg_v2_w2_text.tex}}{}
+\input{cgdg_w2_tri_v2.tex}
+V2 converges with order $N+1$ in both variables, for $N=0$ with order two in the height and nearly two in
+the velocity, since the state velocity is $P_1$. For $N=1$ the height error is twice that of V1 and the
+velocity error less than a third, with two thirds of the velocity unknowns. The energy is conserved to round-off
+($|\Delta E|\le4.5\cdot10^{-10}$, decreasing with the time step). $k_{\max}\Delta x$ is half that of V1, so
+the time step is twice as large.
 
 \paragraph{Galewsky jet} (APVM, $\tau=\Delta t/2$):
-\IfFileExists{cgdg_gal_tri_v2.tex}{\input{cgdg_gal_tri_v2.tex}}{\emph{(running)}}
-\IfFileExists{cgdg_v2_galewsky_text.tex}{\input{cgdg_v2_galewsky_text.tex}}{}
-\IfFileExists{figures/cgdg_galewsky_tri_v2.png}{%
+\input{cgdg_gal_tri_v2.tex}
+The energy is conserved to $10^{-9}$ and the enstrophy changes by only $0.25\,\%$, but the jet is covered
+with cell-scale noise, in the jet and in the far field (Figure~\ref{fig:gal_v2}); from day 4 on the
+vorticity maximum grows to $2.2\cdot10^{-4}\,\mathrm s^{-1}$, a third more than in the dissipative
+variants. One step costs 3.7 times as much as one of V1 (CG solve with the $h$-weighted mass matrix in
+every stage); with the double time step the run takes 1.8 times as long.
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\textwidth]{figures/cgdg_galewsky_tri_v2.png}
 \caption{V2, Galewsky jet, relative vorticity at day 6, icosahedral mesh of level 5, $N=1$, APVM
 $\tau=\Delta t/2$.}
 \label{fig:gal_v2}
-\end{figure}}{}
+\end{figure}
 On the fan triangles of the cubed sphere the same noise appeared with and without APVM and with
 $\tau=\Delta t$ (Appendix~\ref{sec:v2fan}); it lies in the height and divergence modes of the
 equal-order pair, which APVM does not reach.
@@ -552,6 +571,76 @@ V2 conserves mass and energy without any edge terms and allows about twice the t
 price of a global, $h$-dependent mass matrix per stage. Its equal-order velocity--height pair makes the
 Galewsky jet noisy at the cell scale, which APVM does not cure. In this explicit, vector-invariant form V2
 is not pursued further.
+
+%======================================================================
+\chapter{Variant V2c: V2 in conservation form}\label{ch:v2c}
+
+\section{Spaces and unknowns}
+Dumbser's V2 for the weakly compressible Euler equations (his Section 3.3.2): the height $h$ and the
+\emph{state momentum} $\tilde\bm$ lie in the continuous space $\W_h$ of degree $N+1$, $\tilde\bm$ with two
+tangent components per node as the state velocity of V2, $\tilde\bm=\sum_p\psi_p(a_p\mathbf t_{1p}+b_p\mathbf t_{2p})$;
+the \emph{state velocity} $\tilde\bv=\sum_p\psi_p\tilde\bv_p$ is defined by its nodal values
+$\tilde\bv_p=\tilde\bm_p/h_p$, and the \emph{flux momentum} $\bm=\Pi_D\tilde\bm$ lies in the covariant DG space
+$\U_h$ of degree $N$. The unknowns are those of V2 (4 + 2 per triangle for $N=1$).
+
+\section{Semi-discretization}
+Every Cartesian component $k$ of the momentum equation is tested with the scalar functions $\psi_p$; the
+convective term is the skew-symmetric form of Temam, complemented by the term of the identity
+$\nabla\cdot(\bm\otimes\bv)=\tfrac12\nabla\cdot(\bm\otimes\bv)+\tfrac12(\bm\cdot\nabla)\bv+\tfrac12\bv\,\nabla\cdot\bm$
+that contains the divergence of the mass flux (Dumbser's (41)):
+\begin{align}
+\M\,\dot{\tilde m}_k&=\tfrac12\textstyle\int(\bm\cdot\nabla\psi_p)\,\tilde v_k-\tfrac12\int\psi_p\,\bm\cdot\nabla\tilde v_k
++\tfrac12\int\psi_p\,\tilde v_k\,\dot h-\int\psi_p\bigl(f\rhat\times\tilde\bm+gh\nabla h\bigr)_k,\label{eq:v2cmom}\\
+\M\,\dot h&=\textstyle\int\nabla\psi_p\cdot\bm=\G^{\mathsf T}\D\bm .\label{eq:v2ccont}
+\end{align}
+$-\dot h=\nabla_h\cdot\bm$ is the discrete divergence of the flux momentum, i.e.\ exactly the mass flux of the
+continuity equation; $\int(\bm\cdot\nabla\psi_p)\tilde v_k=(\G^{\mathsf T}\D\,\Pi_D(\tilde v_k\bm))_p$ is the
+distributional divergence of the DG flux tested with the continuous $\psi_p$, so no edge terms appear.
+$\nabla\tilde v_k=\G\tilde v_k$ and $\nabla h=\G h$ are exact in $\U_h$. The three Cartesian tendencies are
+obtained with the constant mass matrix $\M$ of $\W_h$ (one Cholesky factorization, no $h$-weighted matrix,
+no CG) and projected onto the tangent planes of the nodes, $\dot a_p=\mathbf t_{1p}\cdot\dot{\tilde\bm}_p$,
+$\dot b_p=\mathbf t_{2p}\cdot\dot{\tilde\bm}_p$. The Cartesian test functions $\psi_p\mathbf e_k$ are not
+tangent away from the nodes, so the curvature term, which is normal, enters the Cartesian tendencies; its
+nodal values are normal up to the projection error $O(\Delta x^{N+2})$ and are removed by the nodal
+projection.
+
+\section{Conservation}
+Mass is conserved exactly. For a divergence-free flux the skew-symmetric form conserves the kinetic energy
+(Dumbser's Lemma B.1); with the divergence term and the nodal definition of $\tilde\bv$ the energy
+$\int|\tilde\bm|^2/(2h)+\tfrac g2h^2$ is not conserved exactly, but changes only through the interaction of
+the nodal velocity with the quadrature.
+
+\section{Dissipation}
+None: no edge terms, no Rusanov flux, as in Dumbser's V2.
+
+\section{Results}
+\paragraph{Williamson case 2:}
+\input{cgdg_w2_tri_v2c.tex}
+The errors are those of V2 within 10\,\%, with the same orders ($N+1$, for $N=0$ two in the height). Although
+the energy is not conserved exactly, its change is small and vanishes with the resolution: $4\cdot10^{-9}$
+($N=1$, $r=3$), $-1.8\cdot10^{-11}$ ($r=5$). The time step is that of V2.
+
+\paragraph{Galewsky jet:}
+\input{cgdg_gal_tri_v2c.tex}
+Without any dissipation V2c conserves the energy to $7\cdot10^{-9}$ in six days, nearly as well as V2, and
+the enstrophy to $3\cdot10^{-4}$. The vorticity field (Figure~\ref{fig:gal_v2c}) is clearly smoother than
+that of V2: the filaments are sharp, the vortices roll up as in V1, and the cell-scale noise is weaker and
+confined to the far field and the jet flanks. It still grows slowly; the vorticity maximum increases from
+day 4 on to $1.7\cdot10^{-4}\,\mathrm s^{-1}$. A step costs 3 times as much as one of V1 (three
+Cholesky back-substitutions and the projection $\Pi_D$ per stage) and 20\,\% less than one of V2; the whole
+run is 1.5 times as long as with V1.
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/cgdg_galewsky_tri_v2c.png}
+\caption{V2c, Galewsky jet, relative vorticity at day 6, icosahedral mesh of level 5, $N=1$.}
+\label{fig:gal_v2c}
+\end{figure}
+
+\section{Assessment}
+V2c is the better form of V2: the same unknowns, accuracy and time step, a constant mass matrix instead of
+the $h$-weighted CG solve, almost exact energy conservation without any dissipation, and a visibly less
+noisy Galewsky jet. The noise of the equal-order pair is reduced, not removed; a long run will need a
+weak dissipation (e.g.\ a jump penalty on the flux momentum or a filter of the height).
 
 %======================================================================
 \chapter{Variant V3: velocity on the dual cells, continuous height}\label{ch:v3}
@@ -629,6 +718,67 @@ of velocity unknowns and a projected instead of an exact gradient. In the Galews
 enstrophy than V1 but shows a weak cell-scale pattern and costs more wall time.
 
 %======================================================================
+\chapter{Variant V3c: V3 in conservation form}\label{ch:v3c}
+
+\section{Spaces and unknowns}
+The spaces of V3: the continuous height $\W_h$ and the \emph{momentum} $\bm=h\bu$ in the dual-cell space
+$\mathcal V_h$ (12 + 2 unknowns per triangle for $N=1$). As in Dumbser's Section 3.3.3, the momentum is
+convected as in V1, but on the dual cells; the height is evaluated at the quadrature points of the
+sub-triangles and of the dual faces.
+
+\section{Semi-discretization}\label{sec:v34c}
+The basis functions of $\mathcal V_h$ are $\phi_{\gamma}=\hat\phi_\gamma(I-\rhat\rhat^{\mathsf T})\mathbf e$ with the
+tangent basis vector $\mathbf e$ of the edge. Their Cartesian components $\phi_i=\hat\phi\,(e_i-r_i\,\rhat\cdot\mathbf e)$
+have the surface gradients
+\[
+\nabla_s\phi_i=(e_i-r_i\,\rhat\cdot\mathbf e)\,\nabla_s\hat\phi-\hat\phi\,\bigl((\rhat\cdot\mathbf e)\,P\mathbf e_i+r_i\,P\mathbf e\bigr),
+\qquad P=I-\rhat\rhat^{\mathsf T},
+\]
+on the unit sphere ($\nabla_s\rhat=P$), with $\nabla_s\hat\phi=JG^{-1}H^{-\mathsf T}\nabla_\eta\hat\phi$ through the
+affine map $H$ of the sub-triangle and the cell map. As for V1c the normal part of the Cartesian
+divergence drops out against the tangent test functions, and with the projection $\Pi_H$ onto the height
+space and the divergence matrix $\mathbb B$ of the variant,
+\begin{align}
+\hat\D\,\dot\bm&=\sum_i\int m_i\,\bv\cdot\nabla_s\phi_i-\sum_{\text{dual faces}}\int[\phi]\cdot\hat\bF\,ds
+-\int\phi\cdot f\rhat\times\bm-\mathbb B^{\mathsf T}\Pi_H\bigl(\tfrac g2h^2\bigr),\label{eq:v34cmom}\\
+\M_H\dot h&=\mathbb B\bm,\label{eq:v34ccont}
+\end{align}
+with the Rusanov flux \eqref{eq:rusanov} on the dual faces, where $\bm$ jumps and $h$ is single valued. The
+volume term is the weak form on the whole dual cell: inside $R_j$ the test function and the momentum are
+continuous across the edge, so no flux appears there. The pressure is $p=\tfrac g2h^2$, projected onto the
+height space and differentiated with the gradient $-\hat\D^{-1}\mathbb B^{\mathsf T}$ of the variant, as the
+pressure of Dumbser's weakly compressible V3; a constant height gives no force ($\mathbb B^{\mathsf T}1=0$).
+
+\section{Conservation}
+Mass is conserved exactly; the energy is not (as for V1c).
+
+\section{Dissipation}
+The Rusanov flux on the dual faces, $\alpha=1$.
+
+\section{Results}
+\paragraph{Williamson case 2} (Rusanov flux):
+\input{cgdg_w2_tri_v3c.tex}
+For $N\ge1$ V3c converges with order $N+1$ (height 2.0 and velocity 2.2 for $N=1$, 3.6 and 2.8 for $N=2$),
+with errors smaller than those of V3 (by 1.4 in the height and 2.6 in the velocity at $r=5$) and close to
+those of V1c. For $N=0$ the Rusanov flux reduces both orders to one, as for V1c.
+
+\paragraph{Galewsky jet:}
+\input{cgdg_gal_tri_v3c.tex}
+Smooth, without noise, and very similar to V1c (Figure~\ref{fig:gal_v3c}): the same regular chain of six
+vortices, slightly more damped (energy $-7.1\cdot10^{-5}$, enstrophy $-2.2\,\%$). The time step is that of
+V3, 1.4 times that of V1c, but a step costs 2.5 times as much, so the run takes 1.8 times as long.
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/cgdg_galewsky_tri_v3c.png}
+\caption{V3c, Galewsky jet, relative vorticity at day 6, icosahedral mesh of level 5, $N=1$, Rusanov flux.}
+\label{fig:gal_v3c}
+\end{figure}
+
+\section{Assessment}
+V3c is accurate and robust, with results close to those of V1c, at twice the momentum unknowns and 1.8
+times the run time. On triangles it offers nothing over V1c beyond the larger time step.
+
+%======================================================================
 \chapter{Variant V4: velocity on the dual cells, DG height}\label{ch:v4}
 
 \section{Spaces and unknowns}
@@ -694,32 +844,81 @@ $N=0$. In the rotating, vector-invariant setting it is the weakest variant: no c
 case~2, the smallest time step, and a noisy, mesh-imprinted Galewsky jet.
 
 %======================================================================
+\chapter{Variant V4c: V4 in conservation form}\label{ch:v4c}
+
+\section{Spaces and unknowns}
+The spaces of V4: the DG height $P_N$ on the triangles and the momentum in the dual-cell space
+$\mathcal V_h$ (12 + 3 unknowns per triangle for $N=1$), as in Dumbser's Section 3.3.4.
+
+\section{Semi-discretization}
+\eqref{eq:v34cmom}--\eqref{eq:v34ccont} with the DG height space: $\Pi_H$ is the local $L^2$ projection onto
+$P_N$ per triangle and $-\hat\D^{-1}\mathbb B^{\mathsf T}$ the projected distributional gradient of V4, so the
+pressure force contains the jumps of $\tfrac g2h^2$ across the edges. In the convective terms the height is
+evaluated in the triangle that contains the sub-triangle or the dual face, where it is single valued
+(Dumbser); across the edge inside $R_j$ the velocity $\bv=\bm/h$ jumps with $h$, which the weak form on
+the dual cell takes into account.
+
+\section{Conservation}
+Mass is conserved exactly; the energy is not.
+
+\section{Dissipation}
+The Rusanov flux on the dual faces, $\alpha=1$.
+
+\section{Results}
+\paragraph{Williamson case 2} (Rusanov flux):
+\input{cgdg_w2_tri_v4c.tex}
+Unlike V4, V4c converges: for $N=1$ the height with order 2.1 and the velocity with order 1.5--1.7, for
+$N=2$ with 3.1 and 2.7. The errors are still nine (height) to twenty (velocity) times larger than those of
+V3c, and for $N=0$ the orders stay below one. The upwind flux on the dual faces controls the spurious
+modes that the energy-conserving V4 leaves undamped, but does not restore the lost order of the
+distributional gradient. The energy loss is $8\cdot10^{-6}$ ($N=1$, $r=5$), five hundred times that of V1c.
+
+\paragraph{Galewsky jet:}
+\input{cgdg_gal_tri_v4c.tex}
+The noise of V4 is much reduced: the jet core and the vortices are smooth, but a checkerboard pattern
+remains in the positive vorticity north of the jet and in the far field, where the mesh is imprinted
+(Figure~\ref{fig:gal_v4c}). The energy loss is half that of V4 ($-2.1\cdot10^{-4}$), the enstrophy loss the
+same. With the smallest time step and twice the cost per step of V4 the run takes 2.4 times as long as
+with V1.
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/cgdg_galewsky_tri_v4c.png}
+\caption{V4c, Galewsky jet, relative vorticity at day 6, icosahedral mesh of level 5, $N=1$, Rusanov flux.}
+\label{fig:gal_v4c}
+\end{figure}
+
+\section{Assessment}
+The conservation form with the Rusanov flux turns V4 into a convergent scheme, but with the DG height it
+remains the least accurate and most expensive variant, with visible mesh imprinting in the Galewsky jet.
+
+%======================================================================
 \chapter{Comparison on triangles}\label{ch:comparison}
 \begin{center}
 \small
-\begin{tabular}{lccccc}
+\begin{tabular}{llllcll}
 \toprule
- & V1 & V1c & V2 & V3 & V4\\
+ & height & velocity / momentum & gradient & $\bu$+$h$ & conserved & dissipation\\
 \midrule
-form & VI & cons. & VI & VI & VI\\
-height & $P_{N+1}$ CG & $P_{N+1}$ CG & $P_{N+1}$ CG & $P_{N+1}$ CG & $P_N$ DG on $T$\\
-velocity & $P_N^2$ DG, cov. & $h\bu$ as V1 & $P_{N+1}$ CG & $P_N$ on $R_j$ & as V3\\
-gradient & exact & exact & exact in $\U_h$ & $\Pi_V\nabla$ & $\Pi_V$ distrib.\\
-unknowns/triangle ($\bu$+$h$) & 6 + 2 & 6 + 2 & 4 + 2 & 12 + 2 & 12 + 3\\
-$\D$ & block 6 & block 6 & global (PCG) & block 8 & block 8\\
-conserved & $\int h$, $E$ & $\int h$ & $\int h$, $E$ & $\int h$, $E$ & $\int h$, $E$\\
-dissipation & edge jumps & Rusanov & APVM & dual faces & dual faces\\
-$k_{\max}\Delta x$ & 7.54 & 7.54 & 3.85 & 5.50 & 10.05\\
-W2 order $N=0$ & 1 ($\bu$), 2 ($h$) & 1 & irregular & 1 ($\bu$), 2 ($h$) & none\\
-W2 order $N\ge1$ & $N+1$ & $N+1$ & $N+1$ & $N+1$ & none\\
+V1 & $P_{N+1}$ CG & $\bu$: $P_N^2$ DG, covariant & exact & 6 + 2 & $\int h$, $E$ & edge jumps\\
+V1c & $P_{N+1}$ CG & $\bm$: as V1 & exact & 6 + 2 & $\int h$ & Rusanov\\
+V2 & $P_{N+1}$ CG & $\tilde\bu$: $P_{N+1}$ CG; $\bF\in\U_h$ & exact in $\U_h$ & 4 + 2 & $\int h$, $E$ & APVM\\
+V2c & $P_{N+1}$ CG & $\tilde\bm$: $P_{N+1}$ CG; $\bm\in\U_h$ & exact in $\U_h$ & 4 + 2 & $\int h$ & none\\
+V3 & $P_{N+1}$ CG & $\bu$: $P_N$ on $R_j$ & $\Pi_V\nabla$ & 12 + 2 & $\int h$, $E$ & dual-face jumps\\
+V3c & $P_{N+1}$ CG & $\bm$: $P_N$ on $R_j$ & $\Pi_V\nabla$ & 12 + 2 & $\int h$ & Rusanov, dual faces\\
+V4 & $P_N$ DG & $\bu$: $P_N$ on $R_j$ & $\Pi_V$ distrib. & 12 + 3 & $\int h$, $E$ & dual-face jumps\\
+V4c & $P_N$ DG & $\bm$: $P_N$ on $R_j$ & $\Pi_V$ distrib. & 12 + 3 & $\int h$ & Rusanov, dual faces\\
 \bottomrule
 \end{tabular}
 \end{center}
-VI: vector-invariant, cons.: conservation form. Unknowns, block sizes and $k_{\max}\Delta x$ for $N=1$, the
-latter on the icosahedral mesh of level 4.
+Unknowns per triangle for $N=1$. The variants without suffix are vector-invariant and conserve the energy
+without dissipation; the variants with suffix c are in conservation form. The velocity mass matrices are
+block diagonal (blocks of 6 for V1/V1c, 8 for V3/V4 and V3c/V4c), except for V2 ($h$-weighted, CG) and V2c
+($\M$ per Cartesian component, Cholesky). The gravity-wave operator, and hence $k_{\max}\Delta x$ and the
+time step, is the same for a variant and its conservation form ($N=1$, level 4: V1 7.54, V2 3.81, V3 5.50,
+V4 10.05).
 
-\paragraph{Williamson case 2,} $N=1$, all variants (V1c with the Rusanov flux, the others without
-dissipation):
+\paragraph{Williamson case 2,} $N=1$, all variants (V1c, V3c, V4c with the Rusanov flux, V2c without
+dissipation, the vector-invariant variants without dissipation):
 \input{cgdg_w2_tri_cmp.tex}
 
 \paragraph{Galewsky jet,} level 5, $N=1$, each variant with its dissipation:
@@ -733,12 +932,18 @@ variants with their dissipation.}
 \end{figure}
 
 \paragraph{Assessment.}
-\IfFileExists{cgdg_comparison_assessment.tex}{\input{cgdg_comparison_assessment.tex}}{%
 V1 is the simplest and most robust variant: exact gradient, block-diagonal mass matrices, order $N+1$,
-smooth Galewsky with the edge dissipation. V1c has the same spaces and cost, smaller Williamson errors
-for $N\ge1$, but no energy conservation. V2 allows twice the time step and needs no edge terms, but its
-equal-order pair produces cell-scale noise. V3 is as accurate as V1 with a 1.4 times larger time step,
-at twice the velocity unknowns and more wall time. V4 is the weakest.}
+smooth Galewsky with the edge dissipation, the shortest run. V1c has the same spaces and cost and
+Williamson errors smaller by 1.5--2.3, but no energy conservation, a stronger damping of the jet, and it
+needs the Rusanov flux for stability. V2 allows twice the time step and needs no edge terms, but its
+equal-order pair produces cell-scale noise and the $h$-weighted mass matrix makes it expensive; V2c
+removes the CG solve, conserves the energy almost exactly and is much less noisy, which makes it the most
+attractive energy-conserving variant if a weak dissipation for the remaining noise can be found. V3 and
+V3c are as accurate as V1 and V1c with a 1.4 times larger time step, at twice the velocity unknowns and
+1.4 (V3) and 1.8 (V3c) times the run time. V4 does not converge; V4c converges but stays the least accurate and most
+expensive variant. The conservation forms with the Rusanov flux (V1c, V3c, V4c) give very similar,
+regular vortex chains; the differences between the variants lie more in the dissipation than in the
+spaces.
 
 %======================================================================
 \chapter{Implementation in \code{dmplex}}
@@ -775,8 +980,22 @@ halves of the dual cells in the reference coordinates of their triangles, the ta
 the point matrices, $\mathbb B$ (for V4 with the edge integrals, \code{dual\_edge\_flux}), $\C$, $\hat\D$,
 $\M_W$, $\M_H$, and the traces on the dual faces (\code{dual\_face\_traces}).
 \end{itemize}
+\code{src/ShallowWater/CGDGV2ConservativeShallowWater.jl} (V2c):
+\begin{itemize}
+\item \code{CGDGV2ConservativeShallowWater(dm, N; gravity, coriolis, degree=3N+3)} wraps a V2 model (nodes,
+tangent bases, spaces); state $[a;b;h]$ of the state momentum. \code{tendency!}: \eqref{eq:v2cmom}--\eqref{eq:v2ccont}
+with three Cholesky solves with $\M$ and the nodal tangent projection; vorticity and enstrophy through the
+nodal velocity $\tilde\bm_p/h_p$ and V2.
+\end{itemize}
+\code{src/ShallowWater/DualCGDGConservativeShallowWater.jl} (V3c, V4c):
+\begin{itemize}
+\item \code{DualCGDGConservativeShallowWater(dm, N; variant=:v3 | :v4, gravity, coriolis, degree=3N+3,
+rusanov=1)} wraps a V3/V4 model (which keeps its dual halves for this purpose), the nine point matrices of
+$\nabla_s\phi_i$ (analytic) and the dual-face conormals (\code{dual\_face\_normals}); state $[\bm;h]$.
+\end{itemize}
 \code{examples/cgdg\_galewsky.jl [mesh] [res] [N] [days] [cfl] [upwind] [variant] [apvm]} runs the
-Galewsky jet with \code{variant} = \code{v1}, \code{v1c}, \code{v2}, \code{v3}, \code{v4};
+Galewsky jet with \code{variant} = \code{v1}, \code{v1c}, \code{v2}, \code{v2c}, \code{v3}, \code{v3c},
+\code{v4}, \code{v4c};
 \code{test/cgdg.jl} checks the identities, conservation and block structures of all variants. The code is
 serial and on the CPU; the sparse point matrices are simple but memory heavy.
 

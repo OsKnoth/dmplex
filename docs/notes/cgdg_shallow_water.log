@@ -1,12 +1,12 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2021.3.9)  11 DEC 2026 22:57
+This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2021.3.9)  12 DEC 2026 04:17
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
 **cgdg_shallow_water.tex
 (./cgdg_shallow_water.tex
 LaTeX2e <2020-02-02> patch level 5
-L3 programming layer <2020-03-06> (/usr/local/texlive/2020/texmf-dist/tex/latex
-/base/report.cls
+L3 programming layer <2020-03-06>
+(/usr/local/texlive/2020/texmf-dist/tex/latex/base/report.cls
 Document Class: report 2019/12/20 v1.4l Standard LaTeX document class
 (/usr/local/texlive/2020/texmf-dist/tex/latex/base/size11.clo
 File: size11.clo 2019/12/20 v1.4l Standard LaTeX file (size option)
@@ -23,13 +23,17 @@ File: size11.clo 2019/12/20 v1.4l Standard LaTeX file (size option)
 \abovecaptionskip=\skip47
 \belowcaptionskip=\skip48
 \bibindent=\dimen134
-) (/usr/local/texlive/2020/texmf-dist/tex/latex/geometry/geometry.sty
+)
+(/usr/local/texlive/2020/texmf-dist/tex/latex/geometry/geometry.sty
 Package: geometry 2020/01/02 v5.9 Page Geometry
+
 (/usr/local/texlive/2020/texmf-dist/tex/latex/graphics/keyval.sty
 Package: keyval 2014/10/28 v1.15 key=value parser (DPC)
 \KV@toks@=\toks15
-) (/usr/local/texlive/2020/texmf-dist/tex/generic/iftex/ifvtex.sty
+)
+(/usr/local/texlive/2020/texmf-dist/tex/generic/iftex/ifvtex.sty
 Package: ifvtex 2019/10/25 v1.7 ifvtex legacy package. Use iftex instead.
+
 (/usr/local/texlive/2020/texmf-dist/tex/generic/iftex/iftex.sty
 Package: iftex 2020/03/06 v1.0d TeX engine tests
 ))
@@ -45,20 +49,25 @@ Package: iftex 2020/03/06 v1.0d TeX engine tests
 \Gm@layouthoffset=\dimen141
 \Gm@layoutvoffset=\dimen142
 \Gm@dimlist=\toks16
-) (/usr/local/texlive/2020/texmf-dist/tex/latex/amsmath/amsmath.sty
+)
+(/usr/local/texlive/2020/texmf-dist/tex/latex/amsmath/amsmath.sty
 Package: amsmath 2020/01/20 v2.17e AMS math features
 \@mathmargin=\skip49
+
 For additional information on amsmath, use the `?' option.
 (/usr/local/texlive/2020/texmf-dist/tex/latex/amsmath/amstext.sty
 Package: amstext 2000/06/29 v2.01 AMS text
+
 (/usr/local/texlive/2020/texmf-dist/tex/latex/amsmath/amsgen.sty
 File: amsgen.sty 1999/11/30 v2.0 generic functions
 \@emptytoks=\toks17
 \ex@=\dimen143
-)) (/usr/local/texlive/2020/texmf-dist/tex/latex/amsmath/amsbsy.sty
+))
+(/usr/local/texlive/2020/texmf-dist/tex/latex/amsmath/amsbsy.sty
 Package: amsbsy 1999/11/29 v1.2d Bold Symbols
 \pmbraise@=\dimen144
-) (/usr/local/texlive/2020/texmf-dist/tex/latex/amsmath/amsopn.sty
+)
+(/usr/local/texlive/2020/texmf-dist/tex/latex/amsmath/amsopn.sty
 Package: amsopn 2016/03/08 v2.02 operator names
 )
 \inf@bad=\count179
@@ -98,8 +107,10 @@ LaTeX Font Info:    Redeclaring font encoding OMS on input line 734.
 \mathdisplay@stack=\toks21
 LaTeX Info: Redefining \[ on input line 2859.
 LaTeX Info: Redefining \] on input line 2860.
-) (/usr/local/texlive/2020/texmf-dist/tex/latex/amsfonts/amssymb.sty
+)
+(/usr/local/texlive/2020/texmf-dist/tex/latex/amsfonts/amssymb.sty
 Package: amssymb 2013/01/14 v3.01 AMS font symbols
+
 (/usr/local/texlive/2020/texmf-dist/tex/latex/amsfonts/amsfonts.sty
 Package: amsfonts 2013/01/14 v3.01 Basic AMSFonts support
 \symAMSa=\mathgroup4
@@ -107,7 +118,8 @@ Package: amsfonts 2013/01/14 v3.01 Basic AMSFonts support
 LaTeX Font Info:    Redeclaring math symbol \hbar on input line 98.
 LaTeX Font Info:    Overwriting math alphabet `\mathfrak' in version `bold'
 (Font)                  U/euf/m/n --> U/euf/b/n on input line 106.
-)) (/usr/local/texlive/2020/texmf-dist/tex/latex/amscls/amsthm.sty
+))
+(/usr/local/texlive/2020/texmf-dist/tex/latex/amscls/amsthm.sty
 Package: amsthm 2017/10/31 v2.20.4
 \thm@style=\toks22
 \thm@bodyfont=\toks23
@@ -118,7 +130,8 @@ Package: amsthm 2017/10/31 v2.20.4
 \thm@postskip=\skip53
 \thm@headsep=\skip54
 \dth@everypar=\toks27
-) (/usr/local/texlive/2020/texmf-dist/tex/latex/booktabs/booktabs.sty
+)
+(/usr/local/texlive/2020/texmf-dist/tex/latex/booktabs/booktabs.sty
 Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
 \heavyrulewidth=\dimen152
 \lightrulewidth=\dimen153
@@ -137,59 +150,78 @@ Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
 \@thisruleclass=\count193
 \@lastruleclass=\count194
 \@thisrulewidth=\dimen164
-) (/usr/local/texlive/2020/texmf-dist/tex/latex/graphics/graphicx.sty
+)
+(/usr/local/texlive/2020/texmf-dist/tex/latex/graphics/graphicx.sty
 Package: graphicx 2019/11/30 v1.2a Enhanced LaTeX Graphics (DPC,SPQR)
+
 (/usr/local/texlive/2020/texmf-dist/tex/latex/graphics/graphics.sty
 Package: graphics 2019/11/30 v1.4a Standard LaTeX Graphics (DPC,SPQR)
+
 (/usr/local/texlive/2020/texmf-dist/tex/latex/graphics/trig.sty
 Package: trig 2016/01/03 v1.10 sin cos tan (DPC)
-) (/usr/local/texlive/2020/texmf-dist/tex/latex/graphics-cfg/graphics.cfg
+)
+(/usr/local/texlive/2020/texmf-dist/tex/latex/graphics-cfg/graphics.cfg
 File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
 )
 Package graphics Info: Driver file: pdftex.def on input line 105.
+
 (/usr/local/texlive/2020/texmf-dist/tex/latex/graphics-def/pdftex.def
 File: pdftex.def 2018/01/08 v1.0l Graphics/color driver for pdftex
 ))
 \Gin@req@height=\dimen165
 \Gin@req@width=\dimen166
-) (/usr/local/texlive/2020/texmf-dist/tex/latex/hyperref/hyperref.sty
+)
+(/usr/local/texlive/2020/texmf-dist/tex/latex/hyperref/hyperref.sty
 Package: hyperref 2020/01/14 v7.00d Hypertext links for LaTeX
+
 (/usr/local/texlive/2020/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty
 Package: ltxcmds 2019/12/15 v1.24 LaTeX kernel commands for general use (HO)
-) (/usr/local/texlive/2020/texmf-dist/tex/latex/pdftexcmds/pdftexcmds.sty
+)
+(/usr/local/texlive/2020/texmf-dist/tex/latex/pdftexcmds/pdftexcmds.sty
 Package: pdftexcmds 2019/11/24 v0.31 Utility functions of pdfTeX for LuaTeX (HO
 )
+
 (/usr/local/texlive/2020/texmf-dist/tex/generic/infwarerr/infwarerr.sty
 Package: infwarerr 2019/12/03 v1.5 Providing info/warning/error messages (HO)
 )
 Package pdftexcmds Info: \pdf@primitive is available.
 Package pdftexcmds Info: \pdf@ifprimitive is available.
 Package pdftexcmds Info: \pdfdraftmode found.
-) (/usr/local/texlive/2020/texmf-dist/tex/generic/kvsetkeys/kvsetkeys.sty
+)
+(/usr/local/texlive/2020/texmf-dist/tex/generic/kvsetkeys/kvsetkeys.sty
 Package: kvsetkeys 2019/12/15 v1.18 Key value parser (HO)
-) (/usr/local/texlive/2020/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty
+)
+(/usr/local/texlive/2020/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty
 Package: kvdefinekeys 2019-12-19 v1.6 Define keys (HO)
-) (/usr/local/texlive/2020/texmf-dist/tex/generic/pdfescape/pdfescape.sty
+)
+(/usr/local/texlive/2020/texmf-dist/tex/generic/pdfescape/pdfescape.sty
 Package: pdfescape 2019/12/09 v1.15 Implements pdfTeX's escape features (HO)
-) (/usr/local/texlive/2020/texmf-dist/tex/latex/hycolor/hycolor.sty
+)
+(/usr/local/texlive/2020/texmf-dist/tex/latex/hycolor/hycolor.sty
 Package: hycolor 2020-01-27 v1.10 Color options for hyperref/bookmark (HO)
-) (/usr/local/texlive/2020/texmf-dist/tex/latex/letltxmacro/letltxmacro.sty
+)
+(/usr/local/texlive/2020/texmf-dist/tex/latex/letltxmacro/letltxmacro.sty
 Package: letltxmacro 2019/12/03 v1.6 Let assignment for LaTeX macros (HO)
-) (/usr/local/texlive/2020/texmf-dist/tex/latex/auxhook/auxhook.sty
+)
+(/usr/local/texlive/2020/texmf-dist/tex/latex/auxhook/auxhook.sty
 Package: auxhook 2019-12-17 v1.6 Hooks for auxiliary files (HO)
-) (/usr/local/texlive/2020/texmf-dist/tex/latex/kvoptions/kvoptions.sty
+)
+(/usr/local/texlive/2020/texmf-dist/tex/latex/kvoptions/kvoptions.sty
 Package: kvoptions 2019/11/29 v3.13 Key value format for package options (HO)
 )
 \@linkdim=\dimen167
 \Hy@linkcounter=\count195
 \Hy@pagecounter=\count196
+
 (/usr/local/texlive/2020/texmf-dist/tex/latex/hyperref/pd1enc.def
 File: pd1enc.def 2020/01/14 v7.00d Hyperref: PDFDocEncoding definition (HO)
 Now handling font encoding PD1 ...
 ... no UTF-8 mapping file for font encoding PD1
-) (/usr/local/texlive/2020/texmf-dist/tex/generic/intcalc/intcalc.sty
+)
+(/usr/local/texlive/2020/texmf-dist/tex/generic/intcalc/intcalc.sty
 Package: intcalc 2019/12/15 v1.3 Expandable calculations with integers (HO)
-) (/usr/local/texlive/2020/texmf-dist/tex/generic/etexcmds/etexcmds.sty
+)
+(/usr/local/texlive/2020/texmf-dist/tex/generic/etexcmds/etexcmds.sty
 Package: etexcmds 2019/12/15 v1.7 Avoid name clashes with e-TeX commands (HO)
 )
 \Hy@SavedSpaceFactor=\count197
@@ -201,14 +233,17 @@ Package hyperref Info: Backreferencing OFF on input line 4567.
 Package hyperref Info: Implicit mode ON; LaTeX internals redefined.
 Package hyperref Info: Bookmarks ON on input line 4800.
 \c@Hy@tempcnt=\count198
+
 (/usr/local/texlive/2020/texmf-dist/tex/latex/url/url.sty
 \Urlmuskip=\muskip17
 Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
 )
 LaTeX Info: Redefining \url on input line 5159.
 \XeTeXLinkMargin=\dimen168
+
 (/usr/local/texlive/2020/texmf-dist/tex/generic/bitset/bitset.sty
 Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
+
 (/usr/local/texlive/2020/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty
 Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO
 )
@@ -225,6 +260,7 @@ Package hyperref Info: Link coloring with OCG OFF on input line 6455.
 Package hyperref Info: PDF/A mode OFF on input line 6460.
 LaTeX Info: Redefining \ref on input line 6500.
 LaTeX Info: Redefining \pageref on input line 6504.
+
 (/usr/local/texlive/2020/texmf-dist/tex/generic/atbegshi/atbegshi.sty
 Package: atbegshi 2019/12/05 v1.19 At begin shipout hook (HO)
 )
@@ -233,8 +269,10 @@ Package: atbegshi 2019/12/05 v1.19 At begin shipout hook (HO)
 \c@Hfootnote=\count268
 )
 Package hyperref Info: Driver (autodetected): hpdftex.
+
 (/usr/local/texlive/2020/texmf-dist/tex/latex/hyperref/hpdftex.def
 File: hpdftex.def 2020/01/14 v7.00d Hyperref driver for pdfTeX
+
 (/usr/local/texlive/2020/texmf-dist/tex/latex/atveryend/atveryend.sty
 Package: atveryend 2019-12-11 v1.11 Hooks at the very end of document (HO)
 Package atveryend Info: \enddocument detected (standard20110627).
@@ -254,6 +292,7 @@ Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
 \Hy@SectionHShift=\skip55
 ) (/usr/local/texlive/2020/texmf-dist/tex/latex/xcolor/xcolor.sty
 Package: xcolor 2016/05/11 v2.12 LaTeX color extensions (UK)
+
 (/usr/local/texlive/2020/texmf-dist/tex/latex/graphics-cfg/color.cfg
 File: color.cfg 2016/01/02 v1.6 sample color configuration
 )
@@ -269,11 +308,13 @@ Package xcolor Info: Model `Gray' substituted by `gray' on input line 1370.
 Package xcolor Info: Model `wave' substituted by `hsb' on input line 1371.
 )
 \c@lemma=\count271
+
 (/usr/local/texlive/2020/texmf-dist/tex/latex/l3backend/l3backend-pdfmode.def
 File: l3backend-pdfmode.def 2020-03-12 L3 backend support: PDF mode
 \l__kernel_color_stack_int=\count272
 \l__pdf_internal_box=\box47
-) (./cgdg_shallow_water.aux)
+)
+(./cgdg_shallow_water.aux)
 \openout1 = `cgdg_shallow_water.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 36.
@@ -292,6 +333,7 @@ LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 36.
 LaTeX Font Info:    ... okay on input line 36.
 LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 36.
 LaTeX Font Info:    ... okay on input line 36.
+
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
 *geometry* verbose mode - [ preamble ] result:
@@ -343,14 +385,17 @@ LaTeX Font Info:    ... okay on input line 36.
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
 Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 85.
+
 (/usr/local/texlive/2020/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
 e
 ))
 \AtBeginShipoutBox=\box49
 Package hyperref Info: Link coloring OFF on input line 36.
+
 (/usr/local/texlive/2020/texmf-dist/tex/latex/hyperref/nameref.sty
 Package: nameref 2019/09/16 v2.46 Cross-referencing by name of section
+
 (/usr/local/texlive/2020/texmf-dist/tex/latex/refcount/refcount.sty
 Package: refcount 2019/12/15 v3.6 Data extraction from label references (HO)
 )
@@ -363,16 +408,18 @@ Package: gettitlestring 2019/12/15 v1.6 Cleanup title references (HO)
 LaTeX Info: Redefining \ref on input line 36.
 LaTeX Info: Redefining \pageref on input line 36.
 LaTeX Info: Redefining \nameref on input line 36.
-(./cgdg_shallow_water.out) (./cgdg_shallow_water.out)
+ (./cgdg_shallow_water.out) (./cgdg_shallow_water.out)
 \@outlinefile=\write3
 \openout3 = `cgdg_shallow_water.out'.
 
 LaTeX Font Info:    Trying to load font information for U+msa on input line 39.
 
+
 (/usr/local/texlive/2020/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
 LaTeX Font Info:    Trying to load font information for U+msb on input line 39.
+
 
 (/usr/local/texlive/2020/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
@@ -383,103 +430,151 @@ arning (ext4): destination with the same identifier (name{page.1}) has been alr
 eady used, duplicate ignored
 <to be read again> 
                    \relax 
-l.61 \end{abstract}
+l.64 \end{abstract}
                     [1] (./cgdg_shallow_water.tocpdfTeX warning (ext4): destina
 tion with the same identifier (name{page.1}) has been already used, duplicate i
 gnored
 <to be read again> 
                    \relax 
-l.51 ...{6.2}Semi-discretization}{16}{section.6.2}
+l.51 ...{6.2}Semi-discretization}{18}{section.6.2}
                                                   % [1
 
 ]
 LaTeX Font Info:    Font shape `OT1/cmtt/bx/n' in size <10.95> not available
-(Font)              Font shape `OT1/cmtt/m/n' tried instead on input line 63.
+(Font)              Font shape `OT1/cmtt/m/n' tried instead on input line 90.
 )
 \tf@toc=\write4
 \openout4 = `cgdg_shallow_water.toc'.
 
-[2]
+ [2]
 Chapter 1.
 [3
 
 ]
-<figures/cgdg_dofs_variants.png, id=333, 1656.1875pt x 1144.275pt>
+<figures/cgdg_dofs_variants.png, id=439, 1656.1875pt x 1144.275pt>
 File: figures/cgdg_dofs_variants.png Graphic file (type png)
 <use figures/cgdg_dofs_variants.png>
-Package pdftex.def Info: figures/cgdg_dofs_variants.png  used on input line 121
+Package pdftex.def Info: figures/cgdg_dofs_variants.png  used on input line 125
 .
 (pdftex.def)             Requested size: 455.24411pt x 314.52818pt.
-[4 <./figures/cgdg_dofs_variants.png>] [5]
+ [4 <./figures/cgdg_dofs_variants.png>] [5]
 Chapter 2.
-<figures/cgdg_dofs_reference.png, id=353, 1579.9025pt x 556.0775pt>
+<figures/cgdg_dofs_reference.png, id=458, 1579.9025pt x 556.0775pt>
 File: figures/cgdg_dofs_reference.png Graphic file (type png)
 <use figures/cgdg_dofs_reference.png>
-Package pdftex.def Info: figures/cgdg_dofs_reference.png  used on input line 21
-8.
+Package pdftex.def Info: figures/cgdg_dofs_reference.png  used on input line 22
+2.
 (pdftex.def)             Requested size: 455.24411pt x 160.23164pt.
 [6
 
 ] [7 <./figures/cgdg_dofs_reference.png>]
-Underfull \hbox (badness 10000) in paragraph at lines 338--340
+Underfull \hbox (badness 10000) in paragraph at lines 342--344
 [][]\OT1/cmr/bx/n/10.95 Proposition 2.5. []\OT1/cmr/m/it/10.95 With [] the sche
 me con-serves mass and sat-is-fies $[] \OT1/cmr/m/n/10.95 =
  []
 
 [8] (./cgdg_w2_tri_v1.tex) (./cgdg_gal_tri_v1.tex)
-<figures/cgdg_galewsky_tri_v1.png, id=404, 1304.875pt x 391.4625pt>
+<figures/cgdg_galewsky_tri_v1.png, id=510, 1304.875pt x 391.4625pt>
 File: figures/cgdg_galewsky_tri_v1.png Graphic file (type png)
 <use figures/cgdg_galewsky_tri_v1.png>
 Package pdftex.def Info: figures/cgdg_galewsky_tri_v1.png  used on input line 3
-70.
+74.
 (pdftex.def)             Requested size: 455.24411pt x 136.5719pt.
-[9 <./figures/cgdg_galewsky_tri_v1.png>]
+ [9 <./figures/cgdg_galewsky_tri_v1.png>]
 Chapter 3.
 [10
 
-] (./cgdg_w2_tri_v1c.tex) (./cgdg_w2_tri_v1c0.tex) [11]
-Chapter 4.
-[12
-
-] (./cgdg_w2_tri_v2.tex) [13]
-Chapter 5.
-[14
-
-] (./cgdg_w2_tri_v3.tex) (./cgdg_gal_tri_v3.tex)
-<figures/cgdg_galewsky_tri_v3.png, id=467, 1304.875pt x 391.4625pt>
-File: figures/cgdg_galewsky_tri_v3.png Graphic file (type png)
-<use figures/cgdg_galewsky_tri_v3.png>
-Package pdftex.def Info: figures/cgdg_galewsky_tri_v3.png  used on input line 6
-21.
+] (./cgdg_w2_tri_v1c.tex) (./cgdg_w2_tri_v1c0.tex) (./cgdg_gal_tri_v1c.tex)
+<figures/cgdg_galewsky_tri_v1c.png, id=531, 1304.875pt x 391.4625pt>
+File: figures/cgdg_galewsky_tri_v1c.png Graphic file (type png)
+<use figures/cgdg_galewsky_tri_v1c.png>
+Package pdftex.def Info: figures/cgdg_galewsky_tri_v1c.png  used on input line 
+460.
 (pdftex.def)             Requested size: 455.24411pt x 136.5719pt.
-[15 <./figures/cgdg_galewsky_tri_v3.png>]
-Chapter 6.
+
+[11] [12 <./figures/cgdg_galewsky_tri_v1c.png>]
+Chapter 4.
+[13
+
+] (./cgdg_w2_tri_v2.tex) (./cgdg_gal_tri_v2.tex)
+<figures/cgdg_galewsky_tri_v2.png, id=562, 1304.875pt x 391.4625pt>
+File: figures/cgdg_galewsky_tri_v2.png Graphic file (type png)
+<use figures/cgdg_galewsky_tri_v2.png>
+Package pdftex.def Info: figures/cgdg_galewsky_tri_v2.png  used on input line 5
+60.
+(pdftex.def)             Requested size: 455.24411pt x 136.5719pt.
+ [14] [15 <./figures/cgdg_galewsky_tri_v2.png>]
+Chapter 5.
 [16
 
-] (./cgdg_w2_tri_v4.tex) (./cgdg_gal_tri_v4.tex)
-<figures/cgdg_galewsky_tri_v4.png, id=483, 1304.875pt x 391.4625pt>
-File: figures/cgdg_galewsky_tri_v4.png Graphic file (type png)
-<use figures/cgdg_galewsky_tri_v4.png>
-Package pdftex.def Info: figures/cgdg_galewsky_tri_v4.png  used on input line 6
-86.
+] (./cgdg_w2_tri_v2c.tex) (./cgdg_gal_tri_v2c.tex)
+<figures/cgdg_galewsky_tri_v2c.png, id=585, 1304.875pt x 391.4625pt>
+File: figures/cgdg_galewsky_tri_v2c.png Graphic file (type png)
+<use figures/cgdg_galewsky_tri_v2c.png>
+Package pdftex.def Info: figures/cgdg_galewsky_tri_v2c.png  used on input line 
+634.
 (pdftex.def)             Requested size: 455.24411pt x 136.5719pt.
-[17 <./figures/cgdg_galewsky_tri_v4.png>]
-Chapter 7.
-(./cgdg_w2_tri_cmp.tex) (./cgdg_gal_tri_cmp.tex)
-<figures/cgdg_galewsky_tri.png, id=492, 1304.875pt x 1096.095pt>
-File: figures/cgdg_galewsky_tri.png Graphic file (type png)
-<use figures/cgdg_galewsky_tri.png>
-Package pdftex.def Info: figures/cgdg_galewsky_tri.png  used on input line 729.
-
-(pdftex.def)             Requested size: 455.24411pt x 382.40135pt.
+ [17 <./figures/cgdg_galewsky_tri_v2c.png>]
+Chapter 6.
 [18
 
-] [19 <./figures/cgdg_galewsky_tri.png>]
-Chapter 8.
-LaTeX Font Info:    Font shape `OT1/cmtt/bx/n' in size <24.88> not available
-(Font)              Font shape `OT1/cmtt/m/n' tried instead on input line 744.
+] (./cgdg_w2_tri_v3.tex) (./cgdg_gal_tri_v3.tex)
+<figures/cgdg_galewsky_tri_v3.png, id=603, 1304.875pt x 391.4625pt>
+File: figures/cgdg_galewsky_tri_v3.png Graphic file (type png)
+<use figures/cgdg_galewsky_tri_v3.png>
+Package pdftex.def Info: figures/cgdg_galewsky_tri_v3.png  used on input line 7
+10.
+(pdftex.def)             Requested size: 455.24411pt x 136.5719pt.
+ [19 <./figures/cgdg_galewsky_tri_v3.png>]
+Chapter 7.
+(./cgdg_w2_tri_v3c.tex [20
 
-Underfull \hbox (badness 10000) in paragraph at lines 753--756
+]) (./cgdg_gal_tri_v3c.tex)
+<figures/cgdg_galewsky_tri_v3c.png, id=619, 1304.875pt x 391.4625pt>
+File: figures/cgdg_galewsky_tri_v3c.png Graphic file (type png)
+<use figures/cgdg_galewsky_tri_v3c.png>
+Package pdftex.def Info: figures/cgdg_galewsky_tri_v3c.png  used on input line 
+772.
+(pdftex.def)             Requested size: 455.24411pt x 136.5719pt.
+ [21 <./figures/cgdg_galewsky_tri_v3c.png>]
+Chapter 8.
+[22
+
+] (./cgdg_w2_tri_v4.tex) (./cgdg_gal_tri_v4.tex)
+<figures/cgdg_galewsky_tri_v4.png, id=635, 1304.875pt x 391.4625pt>
+File: figures/cgdg_galewsky_tri_v4.png Graphic file (type png)
+<use figures/cgdg_galewsky_tri_v4.png>
+Package pdftex.def Info: figures/cgdg_galewsky_tri_v4.png  used on input line 8
+36.
+(pdftex.def)             Requested size: 455.24411pt x 136.5719pt.
+ [23 <./figures/cgdg_galewsky_tri_v4.png>]
+Chapter 9.
+(./cgdg_w2_tri_v4c.tex) [24
+
+] (./cgdg_gal_tri_v4c.tex)
+<figures/cgdg_galewsky_tri_v4c.png, id=652, 1304.875pt x 391.4625pt>
+File: figures/cgdg_galewsky_tri_v4c.png Graphic file (type png)
+<use figures/cgdg_galewsky_tri_v4c.png>
+Package pdftex.def Info: figures/cgdg_galewsky_tri_v4c.png  used on input line 
+885.
+(pdftex.def)             Requested size: 455.24411pt x 136.5719pt.
+ [25 <./figures/cgdg_galewsky_tri_v4c.png>]
+Chapter 10.
+(./cgdg_w2_tri_cmp.tex) (./cgdg_gal_tri_cmp.tex [26
+
+])
+<figures/cgdg_galewsky_tri.png, id=668, 2047.65pt x 1349.04pt>
+File: figures/cgdg_galewsky_tri.png Graphic file (type png)
+<use figures/cgdg_galewsky_tri.png>
+Package pdftex.def Info: figures/cgdg_galewsky_tri.png  used on input line 928.
+
+(pdftex.def)             Requested size: 455.24411pt x 299.91858pt.
+ [27 <./figures/cgdg_galewsky_tri.png>]
+Chapter 11.
+LaTeX Font Info:    Font shape `OT1/cmtt/bx/n' in size <24.88> not available
+(Font)              Font shape `OT1/cmtt/m/n' tried instead on input line 949.
+
+Underfull \hbox (badness 10000) in paragraph at lines 958--961
 []\OT1/cmtt/m/n/10.95 tendency!\OT1/cmr/m/n/10.95 , \OT1/cmtt/m/n/10.95 initial
 []state\OT1/cmr/m/n/10.95 , \OT1/cmtt/m/n/10.95 total[]mass\OT1/cmr/m/n/10.95 ,
  \OT1/cmtt/m/n/10.95 total[]energy\OT1/cmr/m/n/10.95 , \OT1/cmtt/m/n/10.95 pote
@@ -487,105 +582,113 @@ ntial[]enstrophy\OT1/cmr/m/n/10.95 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 753--756
+Underfull \hbox (badness 10000) in paragraph at lines 958--961
 \OT1/cmtt/m/n/10.95 absolute[]vorticity\OT1/cmr/m/n/10.95 , \OT1/cmtt/m/n/10.95
  relative[]vorticity\OT1/cmr/m/n/10.95 , \OT1/cmtt/m/n/10.95 center[]values\OT1
 /cmr/m/n/10.95 , \OT1/cmtt/m/n/10.95 max[]wavenumber
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 759--762
+Underfull \hbox (badness 10000) in paragraph at lines 964--967
 []\OT1/cmtt/m/n/10.95 CGDGConservativeShallowWater(dm, N; gravity, coriolis, de
 gree=3N+3,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 767--770
+Underfull \hbox (badness 10000) in paragraph at lines 972--975
 []\OT1/cmtt/m/n/10.95 CGDGV2ShallowWater(dm, N; gravity, coriolis, degree=3N+3,
  tol=1e-13,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 773--777
+Underfull \hbox (badness 10000) in paragraph at lines 978--982
 []\OT1/cmtt/m/n/10.95 DualCGDGShallowWater(dm, N; variant=:v3 | :v4, gravity, c
 oriolis,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 778--782
+Underfull \hbox (badness 10000) in paragraph at lines 993--995
+[]\OT1/cmtt/m/n/10.95 DualCGDGConservativeShallowWater(dm, N; variant=:v3 | :v4
+, gravity,
+ []
+
+[28
+
+]
+Underfull \hbox (badness 10000) in paragraph at lines 996--1001
 \OT1/cmtt/m/n/10.95 examples/cgdg[]galewsky.jl [mesh] [res] [N] [days] [cfl] [u
 pwind] [variant]
  []
 
-[20
-
-]
-Chapter 9.
-[21
+[29]
+Chapter 12.
+[30
 
 ]
 Appendix A.
-<figures/cgdg_dofs_fan.png, id=524, 1505.625pt x 917.4275pt>
+<figures/cgdg_dofs_fan.png, id=699, 1505.625pt x 917.4275pt>
 File: figures/cgdg_dofs_fan.png Graphic file (type png)
 <use figures/cgdg_dofs_fan.png>
-Package pdftex.def Info: figures/cgdg_dofs_fan.png  used on input line 824.
+Package pdftex.def Info: figures/cgdg_dofs_fan.png  used on input line 1043.
 (pdftex.def)             Requested size: 418.82375pt x 255.19809pt.
-<figures/cgdg_fan_meshes.png, id=525, 1505.625pt x 782.925pt>
+<figures/cgdg_fan_meshes.png, id=700, 1505.625pt x 782.925pt>
 File: figures/cgdg_fan_meshes.png Graphic file (type png)
 <use figures/cgdg_fan_meshes.png>
-Package pdftex.def Info: figures/cgdg_fan_meshes.png  used on input line 836.
+Package pdftex.def Info: figures/cgdg_fan_meshes.png  used on input line 1055.
 (pdftex.def)             Requested size: 455.24411pt x 236.73102pt.
 
-Underfull \hbox (badness 3590) in paragraph at lines 844--850
+Underfull \hbox (badness 3590) in paragraph at lines 1063--1069
 \OT1/cmr/m/n/10.95 A poly-gon can also be split into kites $(\OML/cmm/m/it/10.9
 5 w[]; m[]; c; m[]\OT1/cmr/m/n/10.95 )$ with the edge points $\OML/cmm/m/it/10.
 95 m[]$
  []
 
-[22
+[31
 
 ]
-<figures/cgdg_galewsky_quads.png, id=535, 1304.875pt x 1096.095pt>
+<figures/cgdg_galewsky_quads.png, id=709, 1304.875pt x 1096.095pt>
 File: figures/cgdg_galewsky_quads.png Graphic file (type png)
 <use figures/cgdg_galewsky_quads.png>
-Package pdftex.def Info: figures/cgdg_galewsky_quads.png  used on input line 86
-7.
+Package pdftex.def Info: figures/cgdg_galewsky_quads.png  used on input line 10
+86.
 (pdftex.def)             Requested size: 455.24411pt x 382.40135pt.
-(./cgdg_results.tex [23 <./figures/cgdg_dofs_fan.png>] (./cgdg_w2_table.tex) (.
-/cgdg_galewsky_table.tex [24 <./figures/cgdg_fan_meshes.png>]
-<figures/cgdg_galewsky.png, id=550, 1304.875pt x 730.73pt>
+ (./cgdg_results.tex [32 <./figures/cgdg_dofs_fan.png>]
+(./cgdg_w2_table.tex) (./cgdg_galewsky_table.tex [33 <./figures/cgdg_fan_meshes
+.png>]
+<figures/cgdg_galewsky.png, id=723, 1304.875pt x 730.73pt>
 File: figures/cgdg_galewsky.png Graphic file (type png)
 <use figures/cgdg_galewsky.png>
 Package pdftex.def Info: figures/cgdg_galewsky.png  used on input line 29.
 (pdftex.def)             Requested size: 455.24411pt x 254.93422pt.
-)) (./cgdg_w2_v2_table.tex [25 <./figures/cgdg_galewsky_quads.png>]) (./cgdg_ga
-lewsky_v2.tex
-<figures/cgdg_galewsky_v2.png, id=557, 1302.8675pt x 1459.4525pt>
+)) (./cgdg_w2_v2_table.tex [34 <./figures/cgdg_galewsky_quads.png>])
+(./cgdg_galewsky_v2.tex
+<figures/cgdg_galewsky_v2.png, id=730, 1302.8675pt x 1459.4525pt>
 File: figures/cgdg_galewsky_v2.png Graphic file (type png)
 <use figures/cgdg_galewsky_v2.png>
 Package pdftex.def Info: figures/cgdg_galewsky_v2.png  used on input line 24.
 (pdftex.def)             Requested size: 455.24411pt x 509.94753pt.
-) [26 <./figures/cgdg_galewsky.png>] [27 <./figures/cgdg_galewsky_v2.png>]
-Package atveryend Info: Empty hook `BeforeClearDocument' on input line 901.
-[28
+) [35 <./figures/cgdg_galewsky.png>] [36 <./figures/cgdg_galewsky_v2.png>]
+Package atveryend Info: Empty hook `BeforeClearDocument' on input line 1120.
+ [37
 
 ]
-Package atveryend Info: Empty hook `AfterLastShipout' on input line 901.
-(./cgdg_shallow_water.aux)
-Package atveryend Info: Executing hook `AtVeryEndDocument' on input line 901.
-Package atveryend Info: Executing hook `AtEndAfterFileList' on input line 901.
+Package atveryend Info: Empty hook `AfterLastShipout' on input line 1120.
+ (./cgdg_shallow_water.aux)
+Package atveryend Info: Executing hook `AtVeryEndDocument' on input line 1120.
+Package atveryend Info: Executing hook `AtEndAfterFileList' on input line 1120.
+
 Package rerunfilecheck Info: File `cgdg_shallow_water.out' has not changed.
-(rerunfilecheck)             Checksum: 9CE73E50D9CB56247D9E824D66322BA7;3643.
-Package atveryend Info: Empty hook `AtVeryVeryEnd' on input line 901.
+(rerunfilecheck)             Checksum: 6ED5E8B6ADA823060D2691938F4D8C12;4942.
+Package atveryend Info: Empty hook `AtVeryVeryEnd' on input line 1120.
  ) 
 Here is how much of TeX's memory you used:
- 7787 strings out of 480608
- 113782 string characters out of 5903631
- 395105 words of memory out of 5000000
- 23324 multiletter control sequences out of 15000+600000
+ 7910 strings out of 480608
+ 115907 string characters out of 5903631
+ 400168 words of memory out of 5000000
+ 23382 multiletter control sequences out of 15000+600000
  547512 words of font info for 81 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 34i,12n,37p,925b,404s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 34i,12n,37p,925b,406s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
 }</usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb>
 </usr/local/texlive/2020/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb><
@@ -607,10 +710,10 @@ xmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/local/texlive/2020/tex
 mf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb></usr/local/texlive/2020/texm
 f-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive/2020/
 texmf-dist/fonts/type1/public/cm-super/sfrm1095.pfb>
-Output written on cgdg_shallow_water.pdf (30 pages, 2013354 bytes).
+Output written on cgdg_shallow_water.pdf (39 pages, 2753962 bytes).
 PDF statistics:
- 671 PDF objects out of 1000 (max. 8388607)
- 601 compressed objects within 7 object streams
- 148 named destinations out of 1000 (max. 500000)
- 512 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 856 PDF objects out of 1000 (max. 8388607)
+ 771 compressed objects within 8 object streams
+ 193 named destinations out of 1000 (max. 500000)
+ 705 words of extra memory for PDF output out of 10000 (max. 10000000)
 

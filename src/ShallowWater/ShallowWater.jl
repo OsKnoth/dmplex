@@ -16,7 +16,8 @@ export LinearShallowWater, NonlinearShallowWater, LinearKiteShallowWater, Nonlin
     total_mass, total_energy, potential_enstrophy, diagnostics, gather_state, center_values,
     global_velocity_dofs, global_height_dofs
 export CGDGShallowWater, create_fan_mesh, absolute_vorticity, relative_vorticity, max_wavenumber
-export CGDGV2ShallowWater, state_dofs, DualCGDGShallowWater, CGDGConservativeShallowWater
+export CGDGV2ShallowWater, state_dofs, DualCGDGShallowWater, CGDGConservativeShallowWater,
+    CGDGV2ConservativeShallowWater, DualCGDGConservativeShallowWater
 
 # The interface shared by the dycores of dmplex (the nonhydrostatic models and PolyEuler), so that a
 # test case can run with any of them: `initial_state(m, profile)`, `zero_state(m)`, `step!(m, y, dt, ys)`,
@@ -40,5 +41,7 @@ include("CGDGShallowWater.jl")
 include("CGDGV2ShallowWater.jl")
 include("DualCGDGShallowWater.jl")
 include("CGDGConservativeShallowWater.jl")
+include("CGDGV2ConservativeShallowWater.jl")
+include("DualCGDGConservativeShallowWater.jl")
 
 end # module

@@ -27,31 +27,52 @@
 \BOOKMARK [1][-]{section.4.4}{Dissipation}{chapter.4}% 27
 \BOOKMARK [1][-]{section.4.5}{Results}{chapter.4}% 28
 \BOOKMARK [1][-]{section.4.6}{Assessment}{chapter.4}% 29
-\BOOKMARK [0][-]{chapter.5}{Variant V3: velocity on the dual cells, continuous height}{}% 30
+\BOOKMARK [0][-]{chapter.5}{Variant V2c: V2 in conservation form}{}% 30
 \BOOKMARK [1][-]{section.5.1}{Spaces and unknowns}{chapter.5}% 31
 \BOOKMARK [1][-]{section.5.2}{Semi-discretization}{chapter.5}% 32
 \BOOKMARK [1][-]{section.5.3}{Conservation}{chapter.5}% 33
 \BOOKMARK [1][-]{section.5.4}{Dissipation}{chapter.5}% 34
 \BOOKMARK [1][-]{section.5.5}{Results}{chapter.5}% 35
 \BOOKMARK [1][-]{section.5.6}{Assessment}{chapter.5}% 36
-\BOOKMARK [0][-]{chapter.6}{Variant V4: velocity on the dual cells, DG height}{}% 37
+\BOOKMARK [0][-]{chapter.6}{Variant V3: velocity on the dual cells, continuous height}{}% 37
 \BOOKMARK [1][-]{section.6.1}{Spaces and unknowns}{chapter.6}% 38
 \BOOKMARK [1][-]{section.6.2}{Semi-discretization}{chapter.6}% 39
 \BOOKMARK [1][-]{section.6.3}{Conservation}{chapter.6}% 40
 \BOOKMARK [1][-]{section.6.4}{Dissipation}{chapter.6}% 41
-\BOOKMARK [1][-]{section.6.5}{Consistency with rotation}{chapter.6}% 42
-\BOOKMARK [1][-]{section.6.6}{Results}{chapter.6}% 43
-\BOOKMARK [1][-]{section.6.7}{Assessment}{chapter.6}% 44
-\BOOKMARK [0][-]{chapter.7}{Comparison on triangles}{}% 45
-\BOOKMARK [0][-]{chapter.8}{Implementation in dmplex}{}% 46
-\BOOKMARK [0][-]{chapter.9}{Outlook}{}% 47
-\BOOKMARK [0][-]{appendix.A}{Polygonal meshes}{}% 48
-\BOOKMARK [1][-]{section.A.1}{Fan triangles}{appendix.A}% 49
-\BOOKMARK [1][-]{section.A.2}{Why sub-triangles and not sub-kites}{appendix.A}% 50
-\BOOKMARK [1][-]{section.A.3}{V1 on fan triangles}{appendix.A}% 51
-\BOOKMARK [2][-]{subsection.A.3.1}{Discrete identities and conservation}{section.A.3}% 52
-\BOOKMARK [2][-]{subsection.A.3.2}{Explicit time step}{section.A.3}% 53
-\BOOKMARK [2][-]{subsection.A.3.3}{Williamson case 2}{section.A.3}% 54
-\BOOKMARK [2][-]{subsection.A.3.4}{Galewsky jet}{section.A.3}% 55
-\BOOKMARK [1][-]{section.A.4}{V2 on fan triangles}{appendix.A}% 56
-\BOOKMARK [0][-]{appendix*.20}{References}{}% 57
+\BOOKMARK [1][-]{section.6.5}{Results}{chapter.6}% 42
+\BOOKMARK [1][-]{section.6.6}{Assessment}{chapter.6}% 43
+\BOOKMARK [0][-]{chapter.7}{Variant V3c: V3 in conservation form}{}% 44
+\BOOKMARK [1][-]{section.7.1}{Spaces and unknowns}{chapter.7}% 45
+\BOOKMARK [1][-]{section.7.2}{Semi-discretization}{chapter.7}% 46
+\BOOKMARK [1][-]{section.7.3}{Conservation}{chapter.7}% 47
+\BOOKMARK [1][-]{section.7.4}{Dissipation}{chapter.7}% 48
+\BOOKMARK [1][-]{section.7.5}{Results}{chapter.7}% 49
+\BOOKMARK [1][-]{section.7.6}{Assessment}{chapter.7}% 50
+\BOOKMARK [0][-]{chapter.8}{Variant V4: velocity on the dual cells, DG height}{}% 51
+\BOOKMARK [1][-]{section.8.1}{Spaces and unknowns}{chapter.8}% 52
+\BOOKMARK [1][-]{section.8.2}{Semi-discretization}{chapter.8}% 53
+\BOOKMARK [1][-]{section.8.3}{Conservation}{chapter.8}% 54
+\BOOKMARK [1][-]{section.8.4}{Dissipation}{chapter.8}% 55
+\BOOKMARK [1][-]{section.8.5}{Consistency with rotation}{chapter.8}% 56
+\BOOKMARK [1][-]{section.8.6}{Results}{chapter.8}% 57
+\BOOKMARK [1][-]{section.8.7}{Assessment}{chapter.8}% 58
+\BOOKMARK [0][-]{chapter.9}{Variant V4c: V4 in conservation form}{}% 59
+\BOOKMARK [1][-]{section.9.1}{Spaces and unknowns}{chapter.9}% 60
+\BOOKMARK [1][-]{section.9.2}{Semi-discretization}{chapter.9}% 61
+\BOOKMARK [1][-]{section.9.3}{Conservation}{chapter.9}% 62
+\BOOKMARK [1][-]{section.9.4}{Dissipation}{chapter.9}% 63
+\BOOKMARK [1][-]{section.9.5}{Results}{chapter.9}% 64
+\BOOKMARK [1][-]{section.9.6}{Assessment}{chapter.9}% 65
+\BOOKMARK [0][-]{chapter.10}{Comparison on triangles}{}% 66
+\BOOKMARK [0][-]{chapter.11}{Implementation in dmplex}{}% 67
+\BOOKMARK [0][-]{chapter.12}{Outlook}{}% 68
+\BOOKMARK [0][-]{appendix.A}{Polygonal meshes}{}% 69
+\BOOKMARK [1][-]{section.A.1}{Fan triangles}{appendix.A}% 70
+\BOOKMARK [1][-]{section.A.2}{Why sub-triangles and not sub-kites}{appendix.A}% 71
+\BOOKMARK [1][-]{section.A.3}{V1 on fan triangles}{appendix.A}% 72
+\BOOKMARK [2][-]{subsection.A.3.1}{Discrete identities and conservation}{section.A.3}% 73
+\BOOKMARK [2][-]{subsection.A.3.2}{Explicit time step}{section.A.3}% 74
+\BOOKMARK [2][-]{subsection.A.3.3}{Williamson case 2}{section.A.3}% 75
+\BOOKMARK [2][-]{subsection.A.3.4}{Galewsky jet}{section.A.3}% 76
+\BOOKMARK [1][-]{section.A.4}{V2 on fan triangles}{appendix.A}% 77
+\BOOKMARK [0][-]{appendix*.26}{References}{}% 78

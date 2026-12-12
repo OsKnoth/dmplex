@@ -11,7 +11,8 @@
 # variant: v1 (default), v2 (continuous state velocity, CGDGV2ShallowWater), v3 or v4 (velocity on the
 # barycentric dual cells, continuous or DG height, DualCGDGShallowWater, triangle meshes only) or v1c (V1 in
 # conservation form, momentum h u in the DG space, Rusanov flux, CGDGConservativeShallowWater; upwind is then
-# the factor of the Rusanov dissipation); apvm: for v2, the APVM
+# the factor of the Rusanov dissipation), v2c, v3c, v4c (V2, V3, V4 in conservation form,
+# CGDGV2ConservativeShallowWater, DualCGDGConservativeShallowWater); apvm: for v2, the APVM
 # time scale in units of the time step (default 0.5, 0: off). Nondimensional units a = Ω = 1, heights in
 # units of 10 km (as examples/galewsky.jl). Writes the relative vorticity at the cell centres
 # (cgdg_galewsky_<mesh>_<res>_N<N>.vtkhdf) and a lat-lon sample (….txt) for plotting.
@@ -31,7 +32,8 @@ end
 
 "Relative vorticity (1/s) on a regular lat-lon grid, by locating every sample in the mesh."
 function latlon_vorticity(m, ζ; nlon=360, nlat=180)
-    m = m isa Union{CGDGV2ShallowWater, CGDGConservativeShallowWater} ? m.base : m
+    m = m isa CGDGV2ConservativeShallowWater ? m.v2.base :
+        m isa Union{CGDGV2ShallowWater, CGDGConservativeShallowWater, DualCGDGConservativeShallowWater} ? m.base : m
     centers = [normalize(sum(cell_coordinates(m.dm, c))) for c in cell_range(m.dm)]
     cells = collect(cell_range(m.dm))
     out = zeros(nlat, nlon)
@@ -67,11 +69,14 @@ function cgdg_main(args)
 
     dm = cgdg_mesh(mesh, resolution)
     setup = @elapsed m = variant == "v2" ? CGDGV2ShallowWater(dm, N; gravity=G, coriolis=x -> 2x[3], tol=1e-10) :
+                         variant == "v2c" ? CGDGV2ConservativeShallowWater(dm, N; gravity=G, coriolis=x -> 2x[3]) :
+                         variant in ("v3c", "v4c") ?
+                         DualCGDGConservativeShallowWater(dm, N; variant=Symbol(variant[1:2]), gravity=G, coriolis=x -> 2x[3], rusanov=upwind) :
                          variant == "v1c" ? CGDGConservativeShallowWater(dm, N; gravity=G, coriolis=x -> 2x[3], rusanov=upwind) :
                          variant in ("v3", "v4") ?
                          DualCGDGShallowWater(dm, N; variant=Symbol(variant), gravity=G, coriolis=x -> 2x[3], upwind) :
                          CGDGShallowWater(dm, N; gravity=G, coriolis=x -> 2x[3], upwind)
-    nvel = variant == "v2" ? length(state_dofs(m)) : length(velocity_dofs(m))
+    nvel = variant in ("v2", "v2c") ? length(state_dofs(m)) : length(velocity_dofs(m))
     dx = sqrt(4π / num_cells(dm))
     @printf("%s %d, %s, N = %d, upwind %g: %d cells (≈ %.0f km), %d + %d dofs, setup %.1f s\n", mesh, resolution, variant,
             N, upwind, num_cells(dm), dx * EARTH_RADIUS / 1000, nvel, length(height_dofs(m)), setup)

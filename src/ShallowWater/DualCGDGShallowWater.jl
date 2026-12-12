@@ -72,6 +72,9 @@ struct DualCGDGShallowWater
     EL::NTuple{3, SparseMatrixCSC{Float64, Int}}
     ER::NTuple{3, SparseMatrixCSC{Float64, Int}}
     EH::SparseMatrixCSC{Float64, Int}  # height at the dual-face points
+    halves::Dict{Tuple{Int, Int}, DualHalf}             # (edge index, cell) -> half of the dual cell
+    edge_basis::Vector{NTuple{2, SVector{3, Float64}}}  # tangent basis of every edge
+    elV::ReferenceElement                               # velocity element of the halves
 end
 
 "Velocity element of the sub-triangles and the local numbering of the dual cell (shared nodes on η₂ = -1)."
@@ -200,7 +203,7 @@ function DualCGDGShallowWater(dm::Plex, N::Integer; variant::Symbol=:v3, gravity
     MH = variant == :v3 ? MW : matrix_solver(MHmat)
     return DualCGDGShallowWater(dm, Int(N), variant, W, nV, nH, Float64(gravity), weights, rhat, IW, IH, IV, B, C,
                                 Dmat, MWmat, MHmat, matrix_solver(Dmat), MW, MH, fload, Float64(upwind),
-                                face_weights, EL, ER, EH)
+                                face_weights, EL, ER, EH, halves, edge_basis, elV)
 end
 
 "Velocity vectors of the local nodes of a half at the sub-triangle point `η` (Cartesian, tangent at `r`)."

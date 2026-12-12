@@ -26,50 +26,77 @@
 \contentsline {section}{\numberline {3.5}Results}{11}{section.3.5}%
 \contentsline {paragraph}{Williamson case 2}{11}{section*.7}%
 \contentsline {paragraph}{Galewsky jet}{11}{section*.8}%
-\contentsline {section}{\numberline {3.6}Assessment}{11}{section.3.6}%
-\contentsline {chapter}{\numberline {4}Variant V2: continuous state velocity}{12}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Spaces and unknowns}{12}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Semi-discretization}{12}{section.4.2}%
-\contentsline {paragraph}{Gravity waves and time step.}{13}{section*.9}%
-\contentsline {section}{\numberline {4.3}Conservation}{13}{section.4.3}%
-\contentsline {section}{\numberline {4.4}Dissipation}{13}{section.4.4}%
-\contentsline {section}{\numberline {4.5}Results}{13}{section.4.5}%
-\contentsline {paragraph}{Williamson case 2}{13}{section*.10}%
-\contentsline {paragraph}{Galewsky jet}{13}{section*.11}%
-\contentsline {section}{\numberline {4.6}Assessment}{13}{section.4.6}%
-\contentsline {chapter}{\numberline {5}Variant V3: velocity on the dual cells, continuous height}{14}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Spaces and unknowns}{14}{section.5.1}%
-\contentsline {section}{\numberline {5.2}Semi-discretization}{14}{section.5.2}%
-\contentsline {section}{\numberline {5.3}Conservation}{14}{section.5.3}%
-\contentsline {section}{\numberline {5.4}Dissipation}{15}{section.5.4}%
-\contentsline {section}{\numberline {5.5}Results}{15}{section.5.5}%
-\contentsline {paragraph}{Williamson case 2}{15}{section*.12}%
-\contentsline {paragraph}{Galewsky jet}{15}{section*.13}%
-\contentsline {section}{\numberline {5.6}Assessment}{15}{section.5.6}%
-\contentsline {chapter}{\numberline {6}Variant V4: velocity on the dual cells, DG height}{16}{chapter.6}%
-\contentsline {section}{\numberline {6.1}Spaces and unknowns}{16}{section.6.1}%
-\contentsline {section}{\numberline {6.2}Semi-discretization}{16}{section.6.2}%
-\contentsline {section}{\numberline {6.3}Conservation}{16}{section.6.3}%
-\contentsline {section}{\numberline {6.4}Dissipation}{16}{section.6.4}%
-\contentsline {section}{\numberline {6.5}Consistency with rotation}{16}{section.6.5}%
-\contentsline {section}{\numberline {6.6}Results}{17}{section.6.6}%
-\contentsline {paragraph}{Williamson case 2}{17}{section*.14}%
-\contentsline {paragraph}{Galewsky jet}{17}{section*.15}%
-\contentsline {section}{\numberline {6.7}Assessment}{17}{section.6.7}%
-\contentsline {chapter}{\numberline {7}Comparison on triangles}{18}{chapter.7}%
-\contentsline {paragraph}{Williamson case 2,}{18}{section*.16}%
-\contentsline {paragraph}{Galewsky jet,}{18}{section*.17}%
-\contentsline {paragraph}{Assessment.}{18}{section*.18}%
-\contentsline {chapter}{\numberline {8}Implementation in \texttt {dmplex}}{20}{chapter.8}%
-\contentsline {chapter}{\numberline {9}Outlook}{21}{chapter.9}%
-\contentsline {chapter}{\numberline {A}Polygonal meshes}{22}{appendix.A}%
-\contentsline {section}{\numberline {A.1}Fan triangles}{22}{section.A.1}%
-\contentsline {section}{\numberline {A.2}Why sub-triangles and not sub-kites}{22}{section.A.2}%
-\contentsline {section}{\numberline {A.3}V1 on fan triangles}{23}{section.A.3}%
-\contentsline {subsection}{\numberline {A.3.1}Discrete identities and conservation}{23}{subsection.A.3.1}%
-\contentsline {subsection}{\numberline {A.3.2}Explicit time step}{23}{subsection.A.3.2}%
-\contentsline {subsection}{\numberline {A.3.3}Williamson case 2}{24}{subsection.A.3.3}%
-\contentsline {subsection}{\numberline {A.3.4}Galewsky jet}{24}{subsection.A.3.4}%
-\contentsline {section}{\numberline {A.4}V2 on fan triangles}{26}{section.A.4}%
-\contentsline {paragraph}{Galewsky jet.}{26}{section*.19}%
-\contentsline {chapter}{References}{28}{appendix*.20}%
+\contentsline {section}{\numberline {3.6}Assessment}{12}{section.3.6}%
+\contentsline {chapter}{\numberline {4}Variant V2: continuous state velocity}{13}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Spaces and unknowns}{13}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Semi-discretization}{13}{section.4.2}%
+\contentsline {paragraph}{Gravity waves and time step.}{14}{section*.9}%
+\contentsline {section}{\numberline {4.3}Conservation}{14}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Dissipation}{14}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Results}{14}{section.4.5}%
+\contentsline {paragraph}{Williamson case 2}{14}{section*.10}%
+\contentsline {paragraph}{Galewsky jet}{14}{section*.11}%
+\contentsline {section}{\numberline {4.6}Assessment}{15}{section.4.6}%
+\contentsline {chapter}{\numberline {5}Variant V2c: V2 in conservation form}{16}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Spaces and unknowns}{16}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Semi-discretization}{16}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Conservation}{16}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Dissipation}{17}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Results}{17}{section.5.5}%
+\contentsline {paragraph}{Williamson case 2:}{17}{section*.12}%
+\contentsline {paragraph}{Galewsky jet:}{17}{section*.13}%
+\contentsline {section}{\numberline {5.6}Assessment}{17}{section.5.6}%
+\contentsline {chapter}{\numberline {6}Variant V3: velocity on the dual cells, continuous height}{18}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Spaces and unknowns}{18}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Semi-discretization}{18}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Conservation}{18}{section.6.3}%
+\contentsline {section}{\numberline {6.4}Dissipation}{19}{section.6.4}%
+\contentsline {section}{\numberline {6.5}Results}{19}{section.6.5}%
+\contentsline {paragraph}{Williamson case 2}{19}{section*.14}%
+\contentsline {paragraph}{Galewsky jet}{19}{section*.15}%
+\contentsline {section}{\numberline {6.6}Assessment}{19}{section.6.6}%
+\contentsline {chapter}{\numberline {7}Variant V3c: V3 in conservation form}{20}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Spaces and unknowns}{20}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Semi-discretization}{20}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Conservation}{20}{section.7.3}%
+\contentsline {section}{\numberline {7.4}Dissipation}{20}{section.7.4}%
+\contentsline {section}{\numberline {7.5}Results}{21}{section.7.5}%
+\contentsline {paragraph}{Williamson case 2}{21}{section*.16}%
+\contentsline {paragraph}{Galewsky jet:}{21}{section*.17}%
+\contentsline {section}{\numberline {7.6}Assessment}{21}{section.7.6}%
+\contentsline {chapter}{\numberline {8}Variant V4: velocity on the dual cells, DG height}{22}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Spaces and unknowns}{22}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Semi-discretization}{22}{section.8.2}%
+\contentsline {section}{\numberline {8.3}Conservation}{22}{section.8.3}%
+\contentsline {section}{\numberline {8.4}Dissipation}{22}{section.8.4}%
+\contentsline {section}{\numberline {8.5}Consistency with rotation}{22}{section.8.5}%
+\contentsline {section}{\numberline {8.6}Results}{23}{section.8.6}%
+\contentsline {paragraph}{Williamson case 2}{23}{section*.18}%
+\contentsline {paragraph}{Galewsky jet}{23}{section*.19}%
+\contentsline {section}{\numberline {8.7}Assessment}{23}{section.8.7}%
+\contentsline {chapter}{\numberline {9}Variant V4c: V4 in conservation form}{24}{chapter.9}%
+\contentsline {section}{\numberline {9.1}Spaces and unknowns}{24}{section.9.1}%
+\contentsline {section}{\numberline {9.2}Semi-discretization}{24}{section.9.2}%
+\contentsline {section}{\numberline {9.3}Conservation}{24}{section.9.3}%
+\contentsline {section}{\numberline {9.4}Dissipation}{24}{section.9.4}%
+\contentsline {section}{\numberline {9.5}Results}{24}{section.9.5}%
+\contentsline {paragraph}{Williamson case 2}{24}{section*.20}%
+\contentsline {paragraph}{Galewsky jet:}{25}{section*.21}%
+\contentsline {section}{\numberline {9.6}Assessment}{25}{section.9.6}%
+\contentsline {chapter}{\numberline {10}Comparison on triangles}{26}{chapter.10}%
+\contentsline {paragraph}{Williamson case 2,}{26}{section*.22}%
+\contentsline {paragraph}{Galewsky jet,}{26}{section*.23}%
+\contentsline {paragraph}{Assessment.}{27}{section*.24}%
+\contentsline {chapter}{\numberline {11}Implementation in \texttt {dmplex}}{28}{chapter.11}%
+\contentsline {chapter}{\numberline {12}Outlook}{30}{chapter.12}%
+\contentsline {chapter}{\numberline {A}Polygonal meshes}{31}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Fan triangles}{31}{section.A.1}%
+\contentsline {section}{\numberline {A.2}Why sub-triangles and not sub-kites}{31}{section.A.2}%
+\contentsline {section}{\numberline {A.3}V1 on fan triangles}{32}{section.A.3}%
+\contentsline {subsection}{\numberline {A.3.1}Discrete identities and conservation}{32}{subsection.A.3.1}%
+\contentsline {subsection}{\numberline {A.3.2}Explicit time step}{32}{subsection.A.3.2}%
+\contentsline {subsection}{\numberline {A.3.3}Williamson case 2}{33}{subsection.A.3.3}%
+\contentsline {subsection}{\numberline {A.3.4}Galewsky jet}{33}{subsection.A.3.4}%
+\contentsline {section}{\numberline {A.4}V2 on fan triangles}{35}{section.A.4}%
+\contentsline {paragraph}{Galewsky jet.}{35}{section*.25}%
+\contentsline {chapter}{References}{37}{appendix*.26}%
