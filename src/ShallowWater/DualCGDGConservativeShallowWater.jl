@@ -4,7 +4,7 @@
 # docs/notes/cgdg_shallow_water.tex, chapters V3c and V4c.
 
 """
-    DualCGDGConservativeShallowWater(dm, N; variant=:v3, gravity=1, coriolis=x -> 2x[3], degree=3N + 3, rusanov=1)
+    DualCGDGConservativeShallowWater(dm, N; variant=:v3, gravity=1, coriolis=x -> 2x[3], degree=3N + 3, rusanov=1, cip=0)
 
 Nonlinear rotating shallow-water equations in conservation form,
 
@@ -24,6 +24,11 @@ and `m` are continuous); the height is single valued on the dual faces, which li
 The pressure is the projection of `g h²/2` onto the height space with the divergence matrix `B` of the
 variant (for V4 the distributional gradient of the DG pressure). Mass is conserved exactly, the energy is
 not. The state vector is `[m; h]`.
+
+For V3 (continuous height) `cip > 0` adds the continuous interior penalty of
+[`CGDGV2ConservativeShallowWater`](@ref) on the primal edges to the continuity equation,
+`M_H ḣ -= Σ_edges ∫ cip ⋅ s ⋅ h_e² [∂ₙh] [∂ₙψ] ds` with `s = |v| + √(g h)`; the momentum has the Rusanov
+flux on the dual faces.
 """
 struct DualCGDGConservativeShallowWater
     base::DualCGDGShallowWater
@@ -31,10 +36,14 @@ struct DualCGDGConservativeShallowWater
     A::NTuple{3, NTuple{3, SparseMatrixCSC{Float64, Int}}}  # A[i][d]: component d of ∇ₛ(φ_γ)_i
     normals::Vector{SVector{3, Float64}}                   # dual-face conormals, from the L to the R half
     rusanov::Float64
+    cip::Float64
+    cipedges::Any          # primal-edge operators of the penalty (nothing for cip = 0)
 end
 
 function DualCGDGConservativeShallowWater(dm::Plex, N::Integer; variant::Symbol=:v3, gravity::Real=1.0,
-                                          coriolis=x -> 2x[3], degree::Integer=3N + 3, rusanov::Real=1.0)
+                                          coriolis=x -> 2x[3], degree::Integer=3N + 3, rusanov::Real=1.0,
+                                          cip::Real=0.0)
+    cip > 0 && variant != :v3 && throw(ArgumentError("cip needs the continuous height of V3"))
     base = DualCGDGShallowWater(dm, N; variant, gravity, coriolis, degree, upwind=0.0)
     W, elV = base.W, base.elV
     nloc = N == 0 ? 1 : (N + 1)^2
@@ -72,7 +81,65 @@ function DualCGDGConservativeShallowWater(dm::Plex, N::Integer; variant::Symbol=
     end
     A = ntuple(i -> ntuple(d -> sparse(rows, cols, vals[i][d], nq, base.nV), 3), 3)
     normals = dual_face_normals(dm, W, base.halves, N + 2)
-    return DualCGDGConservativeShallowWater(base, coriolis.(base.rhat), A, normals, Float64(rusanov))
+    ce = cip > 0 ? primal_edge_cip(dm, W, elV, base.halves, base.edge_basis, nloc, base.nV, N + 2) : nothing
+    return DualCGDGConservativeShallowWater(base, coriolis.(base.rhat), A, normals, Float64(rusanov), Float64(cip), ce)
+end
+
+"""
+Operators of the continuous interior penalty on the primal edges for the continuous height of V3, at
+`npoints` Gauss points per edge: the jump `Jn` of the normal derivative (from the left to the right cell)
+of the `W` basis, the values `EW` of `W`, the momentum `EV` (Cartesian components, from the dual cell of
+the edge, which is continuous across it), the weights `w ds` and the edge lengths.
+"""
+function primal_edge_cip(dm, W, elV, halves, edge_basis, nloc, nV, npoints)
+    t, wt = gauss_legendre(npoints)
+    vdof(j, a, c) = ((j - 1) * nloc + a - 1) * 2 + c
+    rJ, cJ, vJ = Int[], Int[], Float64[]
+    rW, cW, vW = Int[], Int[], Float64[]
+    rV, cV = Int[], Int[]
+    vV = (Float64[], Float64[], Float64[])
+    weights, he = Float64[], Float64[]
+    nq = 0
+    for e in edge_range(dm)
+        j = edge_index(dm, e)
+        L, R = get_edge_cells(dm, e)
+        hL, hR = halves[(j, L)], halves[(j, R)]
+        cL, cR = CellMap(W, L), CellMap(W, R)
+        xcR = map_point(cR, ξCENTER)[1]
+        first = nq + 1
+        for (k, τ) in enumerate(t)
+            ξL = hL.ξA + (τ + 1) / 2 * (hL.ξB - hL.ξA)
+            ξR = hR.ξA + (τ + 1) / 2 * (hR.ξB - hR.ξA)
+            x, J, _ = map_point(cL, ξL)
+            norm(map_point(cR, ξR)[1] - x) < 1e-10 || error("edge points do not match")
+            dx = J * (hL.ξB - hL.ξA) / 2
+            r = normalize(x)
+            n = normalize(cross(dx, r))
+            dot(n, xcR - x) < 0 && (n = -n)                  # from L to R
+            nq += 1
+            push!(weights, wt[k] * norm(dx))
+            for (cell, cmap, ξ, sgn) in ((L, cL, ξL, 1.0), (R, cR, ξR, -1.0))
+                iW, _ = cell_dofs(W, cell)
+                ψ, dψ = tabulate(reference_element(W, cell), [ξ])
+                Jc = map_point(cmap, ξ)[2]
+                P = Jc * inv(Jc' * Jc)
+                for b in eachindex(iW)
+                    push!(rJ, nq); push!(cJ, iW[b]); push!(vJ, sgn * dot(P * SVector(dψ[b, 1, 1, 1], dψ[b, 1, 2, 1]), n))
+                    cell == L && (push!(rW, nq); push!(cW, iW[b]); push!(vW, ψ[b, 1, 1]))
+                end
+            end
+            for (la, c, v) in half_vectors(elV, hL, SVector(τ, -1.0), r, edge_basis[j])
+                push!(rV, nq); push!(cV, vdof(j, la, c))
+                for d in 1:3
+                    push!(vV[d], v[d])
+                end
+            end
+        end
+        append!(he, fill(sum(weights[first:nq]), nq - first + 1))
+    end
+    nW = num_dofs(W)
+    return (; Jn=sparse(rJ, cJ, vJ, nq, nW), EW=sparse(rW, cW, vW, nq, nW),
+            EV=ntuple(d -> sparse(rV, cV, vV[d], nq, nV), 3), weights, he)
 end
 
 "Conormals of the dual faces at the points of [`dual_face_traces`](@ref), from the left to the right half."
@@ -155,6 +222,14 @@ function tendency!(dy::AbstractVector, y::AbstractVector, m::DualCGDGConservativ
         bm .+= b.ER[d]' * fd .- b.EL[d]' * fd
     end
     dy[velocity_dofs(b)] .= b.D \ bm
-    dy[height_dofs(b)] .= b.MH \ (b.B * mom)
+    rh = b.B * mom
+    if m.cip > 0
+        ce = m.cipedges
+        hp = ce.EW * h
+        sp = norm.(trace_vectors(ce.EV, mom)) ./ hp .+ sqrt.(b.gravity .* max.(hp, 0))
+        jn = ce.Jn * h
+        rh .-= ce.Jn' * ((m.cip .* ce.weights .* sp .* ce.he .^ 2) .* jn)
+    end
+    dy[height_dofs(b)] .= b.MH \ rh
     return dy
 end

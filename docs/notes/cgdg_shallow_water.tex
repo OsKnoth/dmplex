@@ -432,6 +432,14 @@ $\alpha=1$ is Dumbser's flux). It is the momentum-form analogue of the edge diss
 V1: $\tfrac12s[\bm]=\max|\bv|\,[h\bu]$, the same jump of the mass flux with the same speed. Without it
 ($\alpha=0$) the scheme has neither an energy bound nor a damping of the jump modes.
 
+Optionally the continuous interior penalty \eqref{eq:cip} of Chapter~\ref{ch:v2c} (\code{cip} $=\gamma$) is
+added to the continuity equation, for the continuous height only, $q=h$, with
+$s=|\bv|+\sqrt{gh}$ and $\bv$ the mean of the two momentum traces divided by $h$; the DG momentum has its
+own jump dissipation in the Rusanov flux. Mass and the lake at rest stay exact. The penalty on $h$ alone
+does not have a sign in the energy balance ($\partial E/\partial h=gh-\tfrac12|\bv|^2$). Its spectral radius is
+about $37\gamma$ ($N=0$) and $220\gamma$ ($N=1$) times that of the gravity waves, so with RK4 at 0.8 of
+the gravity-wave limit $\gamma\lesssim0.03$ and $0.0056$.
+
 \section{Results}
 \paragraph{Williamson case 2} with the Rusanov flux ($\alpha=1$):
 \input{cgdg_w2_tri_v1c.tex}
@@ -808,7 +816,11 @@ pressure of Dumbser's weakly compressible V3; a constant height gives no force (
 Mass is conserved exactly; the energy is not (as for V1c).
 
 \section{Dissipation}
-The Rusanov flux on the dual faces, $\alpha=1$.
+The Rusanov flux on the dual faces, $\alpha=1$. Optionally, as for V1c, the continuous interior penalty
+\eqref{eq:cip} on the continuous height across the primal edges. On the primal edges the momentum is
+continuous (it lies inside the dual cell $R_j$ of the edge), so $s=|\bv|+\sqrt{gh}$ is single valued; the
+normal derivatives of $h$ are taken in the two triangles. Spectral radius about $52\gamma$ ($N=0$) and
+$300\gamma$ ($N=1$) times that of the gravity waves, $\gamma\lesssim0.024$ and $0.004$ with RK4.
 
 \section{Results}
 \paragraph{Williamson case 2} (Rusanov flux):

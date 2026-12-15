@@ -85,8 +85,9 @@
         c0, ch0 = 0.2, 1.0
         cvel(x) = c0 * SVector(-x[2], x[1], 0.0)
         chgt(x) = ch0 - (c0 + c0^2 / 2) * x[3]^2
+        for cip in (0.0, 0.001)
         res = map(2:3) do r
-            m = CGDGConservativeShallowWater(create_spherical_mesh(r), 1)
+            m = CGDGConservativeShallowWater(create_spherical_mesh(r), 1; cip)
             b = m.base
             y = initial_state(m, cvel, chgt)
             dy = similar(y)
@@ -100,6 +101,7 @@
             sqrt(sum(b.weights .* dot.(mq, mq)))                                  # W2 is steady
         end
         @test res[1] / res[2] > 1.8          # DG truncation error O(Δx^N); the solution converges with N+1
+        end
     end
     @testset "V2c, V3c, V4c in conservation form" begin
         c0, ch0 = 0.2, 1.0
@@ -109,6 +111,7 @@
         for make in (dm -> CGDGV2ConservativeShallowWater(dm, 1),
                      dm -> CGDGV2ConservativeShallowWater(dm, 1; cip=0.001),
                      dm -> DualCGDGConservativeShallowWater(dm, 1; variant=:v3),
+                     dm -> DualCGDGConservativeShallowWater(dm, 1; variant=:v3, cip=0.001),
                      dm -> DualCGDGConservativeShallowWater(dm, 1; variant=:v4))
             res = map(2:3) do r
                 m = make(create_spherical_mesh(r))

@@ -1,5 +1,5 @@
 # Fdb version 3
-["pdflatex"] 1797102009 "cgdg_shallow_water.tex" "cgdg_shallow_water.pdf" "cgdg_shallow_water" 1797102012
+["pdflatex"] 1797351697 "cgdg_shallow_water.tex" "cgdg_shallow_water.pdf" "cgdg_shallow_water" 1797351701
   "/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1136849721 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2020/texmf-dist/fonts/tfm/jknappen/ec/tcrm1095.tfm" 1136768653 1536 02c06700a42be0f5a28664c7273f82e7 ""
@@ -125,10 +125,10 @@
   "cgdg_galewsky_table.tex" 1796856341 1934 f7c473a22c312a03846230ffaa7f604e ""
   "cgdg_galewsky_v2.tex" 1796990317 1854 117d8f91f5de8fbb6d8a21db6f8e1edb ""
   "cgdg_results.tex" 1796855076 2312 b77e2d946b24aba421a16d90b017bfeb ""
-  "cgdg_shallow_water.aux" 1797102012 27704 0e1e092c830bfe20359c04a7d1b19340 "pdflatex"
-  "cgdg_shallow_water.out" 1797102012 4942 aa5ec1bc2c64e1df237f3f76f236220e "pdflatex"
-  "cgdg_shallow_water.tex" 1797102009 73035 ddc5ad2a8a3589c7a37af72a9404de41 ""
-  "cgdg_shallow_water.toc" 1797102012 7690 844bd91145040e9e5a47d0562ebae533 "pdflatex"
+  "cgdg_shallow_water.aux" 1797351700 27704 cb1a9b251ce6c115a0868467eec9d3cd "pdflatex"
+  "cgdg_shallow_water.out" 1797351700 4942 aa5ec1bc2c64e1df237f3f76f236220e "pdflatex"
+  "cgdg_shallow_water.tex" 1797349559 74170 dd67edb1b36c0a6f5b4dbf51f5360b4e ""
+  "cgdg_shallow_water.toc" 1797351700 7690 7d84742fb45dd106de57aac58a08afd9 "pdflatex"
   "cgdg_w2_table.tex" 1796855076 917 fbe018f4098e0824f36cdaff5310fb36 ""
   "cgdg_w2_tri_cmp.tex" 1797045270 1642 731f8be381abc4c2d97d5ad6d0635b8b ""
   "cgdg_w2_tri_v1.tex" 1797045270 1010 18484a088334848ca9541798b55cb2ec ""
@@ -160,8 +160,8 @@
   "figures/cgdg_galewsky_tri_v4c.png" 1797045279 104876 b9a1e877f5b4c49cfa3f08325a4b5d67 ""
   "figures/cgdg_galewsky_v2.png" 1796990317 440132 3b4bf808b1e6592fbc9b7f7f33ea61f3 ""
   (generated)
-  "cgdg_shallow_water.out"
   "cgdg_shallow_water.pdf"
   "cgdg_shallow_water.log"
-  "cgdg_shallow_water.aux"
   "cgdg_shallow_water.toc"
+  "cgdg_shallow_water.aux"
+  "cgdg_shallow_water.out"

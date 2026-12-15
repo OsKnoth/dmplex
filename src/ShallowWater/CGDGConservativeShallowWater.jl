@@ -5,7 +5,7 @@
 # "Conservation form".
 
 """
-    CGDGConservativeShallowWater(dm, N; gravity=1, coriolis=x -> 2x[3], degree=3N + 3, rusanov=1)
+    CGDGConservativeShallowWater(dm, N; gravity=1, coriolis=x -> 2x[3], degree=3N + 3, rusanov=1, cip=0)
 
 Nonlinear rotating shallow-water equations in conservation form,
 
@@ -26,6 +26,10 @@ with `∇ₛφ_i` the surface gradient of the Cartesian component `i` of the cov
 pointing out of the left cell, and `v = m/h` at the quadrature points (the continuous `h` has no jump).
 Mass is conserved exactly; the energy `∫ |m|²/(2h) + g h²/2` is not (v is not in `U`), as for
 Dumbser's V1 in conservation form. The state vector is `[m; h]`.
+
+With `cip > 0` the continuous interior penalty of [`CGDGV2ConservativeShallowWater`](@ref) is added to
+the continuity equation, `M ḣ -= Σ_edges ∫ cip ⋅ s ⋅ h_e² [∂ₙh] [∂ₙψ] ds` with `s = |v| + √(g h)`; the DG
+momentum has its own jump dissipation, the Rusanov flux.
 """
 struct CGDGConservativeShallowWater
     base::CGDGShallowWater
@@ -33,10 +37,12 @@ struct CGDGConservativeShallowWater
     A::NTuple{3, NTuple{3, SparseMatrixCSC{Float64, Int}}}  # A[i][d]: component d of ∇ₛ(φ_j)_i
     normals::Vector{SVector{3, Float64}}                 # edge conormals out of the left cell
     rusanov::Float64
+    cip::Float64
+    he::Vector{Float64}                                  # edge length at the edge points
 end
 
 function CGDGConservativeShallowWater(dm::Plex, N::Integer; gravity::Real=1.0, coriolis=x -> 2x[3],
-                                      degree::Integer=3N + 3, rusanov::Real=1.0)
+                                      degree::Integer=3N + 3, rusanov::Real=1.0, cip::Real=0.0)
     base = CGDGShallowWater(dm, N; gravity, coriolis, degree, upwind=0.0)
     U, W = base.U, base.W
     fq = coriolis.(base.rhat)
@@ -72,7 +78,8 @@ function CGDGConservativeShallowWater(dm::Plex, N::Integer; gravity::Real=1.0, c
     nU = num_dofs(U)
     A = ntuple(i -> ntuple(d -> sparse(rows, cols, vals[i][d], nq, nU), 3), 3)
     normals = edge_normals(dm, W, N + 2)
-    return CGDGConservativeShallowWater(base, fq, A, normals, Float64(rusanov))
+    he = repeat(vec(sum(reshape(base.edge_weights, N + 2, :); dims=1)); inner=N + 2)
+    return CGDGConservativeShallowWater(base, fq, A, normals, Float64(rusanov), Float64(cip), he)
 end
 
 "Unit conormals (tangent to the sphere, normal to the edge, out of the left cell) at the edge points of [`edge_traces`](@ref)."
@@ -159,6 +166,11 @@ function tendency!(dy::AbstractVector, y::AbstractVector, m::CGDGConservativeSha
         bm .+= b.ER[d]' * fd .- b.EL[d]' * fd
     end
     dy[velocity_dofs(b)] .= b.D \ bm
-    dy[height_dofs(b)] .= b.M \ (b.G' * (b.Dmat * mom))
+    rh = b.G' * (b.Dmat * mom)
+    if m.cip > 0
+        sp = norm.(mL .+ mR) ./ (2 .* he) .+ sqrt.(b.gravity .* max.(he, 0))
+        rh .+= cip_load(b, n, m.cip .* b.edge_weights .* sp .* m.he .^ 2, h)
+    end
+    dy[height_dofs(b)] .= b.M \ rh
     return dy
 end

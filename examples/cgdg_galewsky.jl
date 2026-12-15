@@ -13,8 +13,8 @@
 # conservation form, momentum h u in the DG space, Rusanov flux, CGDGConservativeShallowWater; upwind is then
 # the factor of the Rusanov dissipation), v2c, v3c, v4c (V2, V3, V4 in conservation form,
 # CGDGV2ConservativeShallowWater, DualCGDGConservativeShallowWater); apvm: for v2, the APVM
-# time scale in units of the time step (default 0.5, 0: off); for v2c the factor of the continuous
-# interior penalty (default 0: no dissipation). Nondimensional units a = Ω = 1, heights in
+# time scale in units of the time step (default 0.5, 0: off); for v1c, v2c, v3c the factor of the
+# continuous interior penalty (default 0). Nondimensional units a = Ω = 1, heights in
 # units of 10 km (as examples/galewsky.jl). Writes the relative vorticity at the cell centres
 # (cgdg_galewsky_<mesh>_<res>_N<N>.vtkhdf) and a lat-lon sample (….txt) for plotting.
 using LinearAlgebra
@@ -72,8 +72,10 @@ function cgdg_main(args)
     setup = @elapsed m = variant == "v2" ? CGDGV2ShallowWater(dm, N; gravity=G, coriolis=x -> 2x[3], tol=1e-10) :
                          variant == "v2c" ? CGDGV2ConservativeShallowWater(dm, N; gravity=G, coriolis=x -> 2x[3], cip=(length(args) >= 8 ? apvm : 0.0)) :
                          variant in ("v3c", "v4c") ?
-                         DualCGDGConservativeShallowWater(dm, N; variant=Symbol(variant[1:2]), gravity=G, coriolis=x -> 2x[3], rusanov=upwind) :
-                         variant == "v1c" ? CGDGConservativeShallowWater(dm, N; gravity=G, coriolis=x -> 2x[3], rusanov=upwind) :
+                         DualCGDGConservativeShallowWater(dm, N; variant=Symbol(variant[1:2]), gravity=G, coriolis=x -> 2x[3], rusanov=upwind,
+                                                          cip=(variant == "v3c" && length(args) >= 8 ? apvm : 0.0)) :
+                         variant == "v1c" ? CGDGConservativeShallowWater(dm, N; gravity=G, coriolis=x -> 2x[3], rusanov=upwind,
+                                                                       cip=(length(args) >= 8 ? apvm : 0.0)) :
                          variant in ("v3", "v4") ?
                          DualCGDGShallowWater(dm, N; variant=Symbol(variant), gravity=G, coriolis=x -> 2x[3], upwind) :
                          CGDGShallowWater(dm, N; gravity=G, coriolis=x -> 2x[3], upwind)
@@ -107,7 +109,7 @@ function cgdg_main(args)
     end
     @printf("%.1f s wall time, %.1f ms per step\n", elapsed, 1000elapsed / nsteps)
     tag = "cgdg_galewsky_$(mesh)_$(resolution)_N$(N)" * (variant == "v2" ? "_v2" * (apvm == 0 ? "" : "_apvm") : variant == "v1" ? "" : "_$(variant)") *
-          (variant == "v2c" && m.cip > 0 ? "_cip$(m.cip)" : "") *
+          (variant in ("v1c", "v2c", "v3c") && m.cip > 0 ? "_cip$(m.cip)" : "") *
           (variant != "v2" && upwind != 1 ? "_up$(upwind)" : "")
     ζ = relative_vorticity(m, y)
     write_vtkhdf("$tag.vtkhdf", dm; vorticity=OMEGA .* center_values(m, ζ))
