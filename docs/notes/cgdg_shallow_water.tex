@@ -470,6 +470,15 @@ competes with the localized initial perturbation. The cost per step is that of V
 \label{fig:gal_v1c}
 \end{figure}
 
+\paragraph{With the continuous interior penalty} ($\alpha=1$, $\gamma=0.0005$ on $h$): Williamson case~2,
+$N=1$, $r=5$: $e_h=5.29\cdot10^{-6}$, $e_u=1.31\cdot10^{-4}$ (without: $5.46\cdot10^{-6}$, $1.31\cdot10^{-4}$),
+the orders unchanged for $N=0,1,2$; Galewsky jet at day 6: $\max|\zeta|=1.32\cdot10^{-4}\,\mathrm s^{-1}$,
+energy $-4.7\cdot10^{-5}$, enstrophy $-2.0\cdot10^{-2}$ (without: $1.34\cdot10^{-4}$, $-4.6\cdot10^{-5}$,
+$-2.0\cdot10^{-2}$). The penalty changes practically nothing: the Rusanov flux on the DG momentum already
+provides the dissipation. Without the Rusanov flux V1c blows up also with the penalty ($\alpha=0$,
+$\gamma=0.0005$, $N=1$: the errors grow from $r=2$ to $r=3$, NaN on $r=4$); the instability lies in the
+jump modes of the momentum, which the penalty on $h$ does not reach.
+
 \section{Assessment}
 V1c keeps the spaces, the exact gradient and the cost of V1 and replaces the vector-invariant momentum
 equation by Dumbser's DG convection. It gives up the exact energy conservation and needs the Rusanov
@@ -841,6 +850,12 @@ V3, 1.4 times that of V1c, but a step costs 2.5 times as much, so the run takes 
 \label{fig:gal_v3c}
 \end{figure}
 
+\paragraph{With the continuous interior penalty} ($\gamma=0.0005$ on $h$): Williamson case~2, $N=1$,
+$r=5$: $e_h=6.07\cdot10^{-6}$, $e_u=1.42\cdot10^{-4}$ (without: $6.53\cdot10^{-6}$, $1.45\cdot10^{-4}$),
+orders unchanged; Galewsky jet at day 6: $\max|\zeta|=1.41\cdot10^{-4}\,\mathrm s^{-1}$, energy
+$-7.2\cdot10^{-5}$, enstrophy $-2.2\cdot10^{-2}$, within 1\,\% of the run without penalty. As for V1c the
+Rusanov flux on the dual faces dominates; the penalty on the height adds nothing.
+
 \section{Assessment}
 V3c is accurate and robust, with results close to those of V1c, at twice the momentum unknowns and 1.8
 times the run time. On triangles it offers nothing over V1c beyond the larger time step.
@@ -1012,6 +1027,76 @@ V3c are as accurate as V1 and V1c with a 1.4 times larger time step, at twice th
 expensive variant. The conservation forms with the Rusanov flux (V1c, V3c, V4c) give very similar,
 regular vortex chains; the differences between the variants lie more in the dissipation than in the
 spaces.
+
+%======================================================================
+\chapter{Comparison with the kite method}\label{ch:kite}
+The kite method (\code{NonlinearKiteShallowWater}, notes \code{kite\_shallow\_water.tex}) splits every
+primal cell into kites $(w_i,m_i,c,m_{i-1})$ and uses the broken RT1 velocity (normally continuous inside
+the dual cells), the height $Q_2$ at Gauss--Radau nodes (continuous inside a primal cell, broken across
+primal edges, diagonal mass matrix) and CG2 vorticity, with the projected mass flux and the potential
+vorticity of McRae and Cotter (2014); it conserves mass and energy exactly and has no dissipation. All
+mass matrices are diagonal or block diagonal; the code has optimized kernels, MPI and GPU backends, and
+uses SSP-RK3. Here it is run in the setups of this note on the icosahedral triangles and on the
+hexagons (both with 15360 kites on level 4).
+
+\paragraph{Williamson case 2,} 1 day, the relative $L^2$ errors of this note at the Gauss points of the
+kites, $\Delta t$ at 0.8 of the stability limit:
+\begin{center}
+\begin{tabular}{llrrrr}
+\toprule
+ & mesh & unknowns ($\bu$ + $h$) & $e_h$ & $e_u$ & order\\
+\midrule
+kite & triangles, $r=4$ (15360 kites) & 153600 + 97280 & $4.79\cdot10^{-6}$ & $1.19\cdot10^{-4}$ & 2.1, 2.0\\
+kite & hexagons, 2562 (15360 kites) & 153600 + 94722 & $5.33\cdot10^{-6}$ & $1.21\cdot10^{-4}$ & 2.2, 2.0\\
+kite & triangles, $r=5$ (61440 kites) & 614400 + 389120 & $1.17\cdot10^{-6}$ & $2.98\cdot10^{-5}$ & 2.0, 2.0\\
+V1 & triangles, $r=5$, $N=1$ & 122880 + 40962 & $8.19\cdot10^{-6}$ & $3.04\cdot10^{-4}$ & 2.0, 2.0\\
+V2c + CIP & triangles, $r=5$, $N=1$ & 81924 + 40962 & $4.21\cdot10^{-6}$ & $3.32\cdot10^{-5}$ & 3.0, 2.2\\
+\bottomrule
+\end{tabular}
+\end{center}
+The kite method converges with order two on both meshes, conserves mass to $10^{-13}$ and the energy up
+to the time integration. For the same number of unknowns it is about twice as accurate as V1. V2c with
+the continuous interior penalty is clearly more accurate per unknown: it reaches the height error of the
+kites on level 4 with half, and the velocity error of the kites on level 5 with an eighth of the
+unknowns.
+
+\paragraph{Time step.} The stability limit of SSP-RK3 for the kites is $\Delta t\,(c+u_0)/\Delta x_K\approx0.19$
+with the kite size $\Delta x_K$; the Galewsky example uses 0.15, about 0.8 of the limit as the CG-DG runs.
+
+\paragraph{Galewsky jet,} 6 days, about the same resolution:
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+ & unknowns & $\Delta t$ [s] & energy & $\max|\zeta|$ [s$^{-1}$] & wall time\\
+\midrule
+kite, triangles (15360 kites) & 250880 & 66.9 & $-8.2\cdot10^{-9}$ & $1.77\cdot10^{-4}$ & 47 min\\
+kite, hexagons (15360 kites) & 248322 & 66.9 & $-1.2\cdot10^{-8}$ & $1.78\cdot10^{-4}$ & 42 min\\
+V1, $r=5$, $N=1$ & 163842 & 113.9 & $-1.7\cdot10^{-5}$ & $1.60\cdot10^{-4}$ & 2.1 h\\
+V2c + CIP, $r=5$, $N=1$, $\gamma=0.0005$ & 122886 & 224.7 & $-3.4\cdot10^{-6}$ & $1.49\cdot10^{-4}$ & 1.7 h\\
+\bottomrule
+\end{tabular}
+\end{center}
+The wall times were measured on a laptop with other runs in parallel and are only indicative; the kite
+code is optimized (kernels, no allocation per step, three stages), the CG-DG codes are prototypes. The
+kites and V2c with the penalty develop the same irregular roll-up of the vortices, V1 a more regular
+wave train (Figure~\ref{fig:galewsky_kite}). Without dissipation the kite fields carry grid-scale noise
+inside the vortices; triangles and hexagons give practically the same result.
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/cgdg_galewsky_kite_cmp.png}
+\caption{Galewsky jet, relative vorticity at day 6: V1 and V2c with the continuous interior penalty on the
+icosahedral mesh of level 5 ($N=1$), and the kite method (RT1/$Q_2$/CG2) on 15360 kites of the
+icosahedral triangles and of the hexagons.}
+\label{fig:galewsky_kite}
+\end{figure}
+
+\paragraph{Assessment.} The kite method is the most robust and most mature: exact energy conservation,
+local mass matrices, the same results on triangles, hexagons and the cubed sphere, MPI and GPU. V2c with
+the continuous interior penalty is more accurate per unknown, especially in the velocity, allows a 3.4
+times larger time step and gives a noise-free jet, but runs only on triangles and its penalty is stiff.
+The missing piece of the kite method is a consistent dissipation; the direct transfer is an interior
+penalty on the jumps of $h$ across the primal edges, where $Q_2$ is broken, or the APVM listed in the kite
+notes.
 
 %======================================================================
 \chapter{Implementation in \code{dmplex}}

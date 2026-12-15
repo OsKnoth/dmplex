@@ -64,15 +64,16 @@
 \BOOKMARK [1][-]{section.9.5}{Results}{chapter.9}% 64
 \BOOKMARK [1][-]{section.9.6}{Assessment}{chapter.9}% 65
 \BOOKMARK [0][-]{chapter.10}{Comparison on triangles}{}% 66
-\BOOKMARK [0][-]{chapter.11}{Implementation in dmplex}{}% 67
-\BOOKMARK [0][-]{chapter.12}{Outlook}{}% 68
-\BOOKMARK [0][-]{appendix.A}{Polygonal meshes}{}% 69
-\BOOKMARK [1][-]{section.A.1}{Fan triangles}{appendix.A}% 70
-\BOOKMARK [1][-]{section.A.2}{Why sub-triangles and not sub-kites}{appendix.A}% 71
-\BOOKMARK [1][-]{section.A.3}{V1 on fan triangles}{appendix.A}% 72
-\BOOKMARK [2][-]{subsection.A.3.1}{Discrete identities and conservation}{section.A.3}% 73
-\BOOKMARK [2][-]{subsection.A.3.2}{Explicit time step}{section.A.3}% 74
-\BOOKMARK [2][-]{subsection.A.3.3}{Williamson case 2}{section.A.3}% 75
-\BOOKMARK [2][-]{subsection.A.3.4}{Galewsky jet}{section.A.3}% 76
-\BOOKMARK [1][-]{section.A.4}{V2 on fan triangles}{appendix.A}% 77
-\BOOKMARK [0][-]{appendix*.27}{References}{}% 78
+\BOOKMARK [0][-]{chapter.11}{Comparison with the kite method}{}% 67
+\BOOKMARK [0][-]{chapter.12}{Implementation in dmplex}{}% 68
+\BOOKMARK [0][-]{chapter.13}{Outlook}{}% 69
+\BOOKMARK [0][-]{appendix.A}{Polygonal meshes}{}% 70
+\BOOKMARK [1][-]{section.A.1}{Fan triangles}{appendix.A}% 71
+\BOOKMARK [1][-]{section.A.2}{Why sub-triangles and not sub-kites}{appendix.A}% 72
+\BOOKMARK [1][-]{section.A.3}{V1 on fan triangles}{appendix.A}% 73
+\BOOKMARK [2][-]{subsection.A.3.1}{Discrete identities and conservation}{section.A.3}% 74
+\BOOKMARK [2][-]{subsection.A.3.2}{Explicit time step}{section.A.3}% 75
+\BOOKMARK [2][-]{subsection.A.3.3}{Williamson case 2}{section.A.3}% 76
+\BOOKMARK [2][-]{subsection.A.3.4}{Galewsky jet}{section.A.3}% 77
+\BOOKMARK [1][-]{section.A.4}{V2 on fan triangles}{appendix.A}% 78
+\BOOKMARK [0][-]{appendix*.33}{References}{}% 79
